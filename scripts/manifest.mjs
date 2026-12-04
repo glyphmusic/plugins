@@ -22,6 +22,32 @@ export const ITEM_TYPES = ['toggle', 'slider', 'select', 'text', 'button', 'note
 export const PROTECTED_KEYS = ['plugins.', 'account.', 'mcp.'];
 /** Largest plugin code (.wasm). */
 export const MAX_CODE = 16 * 1024 * 1024;
+/** Largest plugin script (.js, run by Glyph without compiling). */
+export const MAX_SCRIPT = 2 * 1024 * 1024;
+/** Menus a plugin can add entries to. */
+export const MENUS = ['song', 'playlist', 'artist', 'album'];
+/** Most commands one plugin may add. */
+export const MAX_COMMANDS = 20;
+/** Code written in JavaScript (`main` ends in .js) rather than WebAssembly. */
+export const isScript = main => typeof main === 'string' && main.endsWith('.js');
+
+/** A shortcut like `ctrl+shift+l` in Glyph's order, or null (glyph-core parse_shortcut). */
+export function parseShortcut(s) {
+  if (typeof s !== 'string') return null;
+  const parts = s.split('+').map(p => p.trim().toLowerCase());
+  const key = parts.pop();
+  const keyOk = /^[a-z0-9]$/.test(key) || /^f([1-9]|1[0-2])$/.test(key);
+  const out = [];
+  for (const p of parts) {
+    const m = {ctrl: 'ctrl', cmd: 'ctrl', mod: 'ctrl', alt: 'alt', option: 'alt', shift: 'shift'}[p];
+    if (!m || out.includes(m)) return null;
+    out.push(m);
+  }
+  // Shift alone would steal typing.
+  if (!keyOk || !out.length || (out.length === 1 && out[0] === 'shift')) return null;
+  out.sort((a, b) => ['ctrl', 'alt', 'shift'].indexOf(a) - ['ctrl', 'alt', 'shift'].indexOf(b));
+  return `${out.join('+')}+${key}`;
+}
 /** Fonts a look can pick (system fonts); `font` and `mono` can also be a font file in the repo. */
 export const FONTS = ['inter', 'system', 'rounded', 'serif', 'mono'];
 /** Font files a look can use as `font` / `mono`. */
@@ -77,6 +103,13 @@ export const LOOK_SINCE = [
   ['look.home, look.sidebar and look.tabs', '0.13.6', l => ['home', 'sidebar', 'tabs'].some(k => l[k] !== undefined)],
   ['look.sidebar_position', '0.13.6', l => l.sidebar_position !== undefined],
   ['look.splash', '0.13.6', l => l.splash !== undefined],
+];
+/** Extension parts and the first Glyph that knows them (min_app, like LOOK_SINCE). */
+export const EXTENSION_SINCE = [
+  ['a script (main ending in .js)', '0.15.4', m => isScript(m.main)],
+  ['commands', '0.15.4', m => Array.isArray(m.commands) && m.commands.length > 0],
+  ['page', '0.15.4', m => m.page !== undefined],
+  ['playlist, artist and album menus', '0.15.4', m => Array.isArray(m.menus) && m.menus.some(e => (e?.menu ?? 'song') !== 'song')],
 ];
 
 /** `a` is an older version than `b` (both like 1.2.3). */
@@ -155,13 +188,18 @@ export function validate(m) {
       }
     }
   }
+  for (const [what, since, uses] of EXTENSION_SINCE) {
+    if (uses(m) && (typeof m.min_app !== 'string' || !semver.test(m.min_app) || olderThan(m.min_app, since))) {
+      err.push(`${what} needs Glyph ${since}: set "min_app" to "${since}" or higher`);
+    }
+  }
   if (m.theme !== undefined) err.push(...validateTheme(m.theme));
   if (m.look !== undefined) err.push(...validateLook(m.look));
   if (!KINDS.includes(m.kind)) {
     err.push(`kind must be one of: ${KINDS.join(', ')} (got ${JSON.stringify(m.kind)})`);
   } else if (m.kind === 'theme') {
     if (m.theme === undefined) err.push('a theme plugin needs a "theme" object');
-    if (['main', 'strings', 'hide', 'settings', 'menus', 'permissions', 'network'].some(f => m[f] !== undefined && !(Array.isArray(m[f]) && !m[f].length))) {
+    if ((['main', 'strings', 'hide', 'settings', 'menus', 'commands', 'permissions', 'network'].some(f => m[f] !== undefined && !(Array.isArray(m[f]) && !m[f].length)) || m.page !== undefined)) {
       err.push('a theme has colours and a look only; use "kind": "extension" for more');
     }
   } else {
@@ -366,14 +404,14 @@ export function checkLookFile(l, name, bytes) {
 function validateExtension(m) {
   const err = [];
   const perms = m.permissions ?? [], network = m.network ?? [], strings = m.strings ?? {}, hide = m.hide ?? [];
-  const settings = m.settings ?? [], menus = m.menus ?? [];
+  const settings = m.settings ?? [], menus = m.menus ?? [], commands = m.commands ?? [];
   if (m.theme === undefined && m.look === undefined && m.main === undefined && !Object.keys(strings).length && !hide.length) {
     err.push('an extension needs code ("main"), "strings", "hide", a "theme" or a "look"');
   }
   if (m.main !== undefined) {
-    if (typeof m.main !== 'string' || !m.main || !validPath(m.main) || !m.main.endsWith('.wasm')) err.push('main must be the path of a .wasm file in the repo');
-  } else if (settings.length || menus.length || perms.length) {
-    err.push('settings, menus and permissions need code ("main")');
+    if (typeof m.main !== 'string' || !m.main || !validPath(m.main) || !(m.main.endsWith('.wasm') || m.main.endsWith('.js'))) err.push('main must be the path of a .wasm or .js file in the repo');
+  } else if (settings.length || menus.length || commands.length || m.page !== undefined || perms.length) {
+    err.push('settings, menus, commands, a page and permissions need code ("main")');
   }
   if (!Array.isArray(perms) || perms.some(p => !PERMISSIONS.includes(p))) err.push(`permissions are a list of: ${PERMISSIONS.join(', ')}`);
   if (!Array.isArray(network) || network.length > 20 || network.some(h => !validHost(h))) err.push('network takes up to 20 host names like api.example.com or *.example.com');
@@ -425,9 +463,31 @@ function validateExtension(m) {
     for (const e of menus) {
       if (!isObj(e) || !validKey(e.id) || mids.has(e.id)) { err.push(`menus: id "${e?.id}" must be unique, 1-40 of a-z, 0-9, _ and -`); continue; }
       mids.add(e.id);
-      if ((e.menu ?? 'song') !== 'song') err.push(`menus.${e.id}: menu must be "song"`);
+      if (!MENUS.includes(e.menu ?? 'song')) err.push(`menus.${e.id}: menu must be one of ${MENUS.join(', ')}`);
       if (!isText(e.label) || textEmpty(e.label) || textLen(e.label) > 40) err.push(`menus.${e.id}: needs a label of 1-40 characters`);
     }
+  }
+  // Commands (quick search, optional shortcut)
+  if (!Array.isArray(commands) || commands.length > MAX_COMMANDS) err.push(`commands: at most ${MAX_COMMANDS}`);
+  else {
+    const cids = new Set(), keys = new Set();
+    for (const c of commands) {
+      if (!isObj(c) || !validKey(c.id) || cids.has(c.id)) { err.push(`commands: id "${c?.id}" must be unique, 1-40 of a-z, 0-9, _ and -`); continue; }
+      cids.add(c.id);
+      const extra = Object.keys(c).filter(k => !['id', 'label', 'shortcut'].includes(k));
+      if (extra.length) err.push(`commands.${c.id}: unknown field ${extra[0]}`);
+      if (!isText(c.label) || textEmpty(c.label) || textLen(c.label) > 60) err.push(`commands.${c.id}: needs a label of 1-60 characters`);
+      if (c.shortcut !== undefined && c.shortcut !== '') {
+        const k = parseShortcut(c.shortcut);
+        if (!k) err.push(`commands.${c.id}: shortcut must be like ctrl+shift+l (ctrl, alt or shift, then a-z, 0-9 or f1-f12)`);
+        else if (keys.has(k)) err.push(`commands: the shortcut ${k} is used twice`);
+        else keys.add(k);
+      }
+    }
+  }
+  // Own page in the sidebar
+  if (m.page !== undefined && (!isObj(m.page) || !isText(m.page.title) || textEmpty(m.page.title) || textLen(m.page.title) > 30)) {
+    err.push('page: needs a title of 1-30 characters');
   }
   return err;
 }
@@ -485,8 +545,15 @@ function validateItem(section, i) {
   return err;
 }
 
-/** Checks that `bytes` look like a WebAssembly module of acceptable size. */
-export function checkCode(bytes) {
+/** Checks the code at `main`: a WebAssembly module, or a script (.js) of plain text. */
+export function checkCode(bytes, main = '') {
+  if (isScript(main)) {
+    if (bytes.length > MAX_SCRIPT) return `the script is larger than ${MAX_SCRIPT / 1024 / 1024} MiB`;
+    let text;
+    try { text = new TextDecoder('utf-8', {fatal: true}).decode(bytes); } catch { return 'the script is not UTF-8 text'; }
+    if (text.includes('\0')) return 'the script is not plain text';
+    return null;
+  }
   if (bytes.length > MAX_CODE) return `the code is larger than ${MAX_CODE / 1024 / 1024} MiB`;
   if (!(bytes[0] === 0 && bytes[1] === 0x61 && bytes[2] === 0x73 && bytes[3] === 0x6d)) return 'the code is not a WebAssembly module (it must start with \\0asm)';
   return null;

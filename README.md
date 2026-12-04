@@ -1,10 +1,10 @@
 # Glyph plugins
 
-Plugins for [Glyph](https://github.com/glyphmusic/apps): colour themes, looks and extensions. Extensions can rename any text, hide settings, add their own settings page, sections on Glyph's pages and song menu entries, and run code (WebAssembly, in a sandbox) that controls playback, the library, search and settings and talks to the web, as far as its permissions allow. Glyph finds plugins under **Settings → Plugins**, and they are listed on [glyph.my/plugins](https://glyph.my/plugins).
+Plugins for [Glyph](https://github.com/glyphmusic/apps): colour themes, looks and extensions. Extensions can rename any text, hide settings, add their own settings page, sections on Glyph's pages and song menu entries, add commands (quick search and shortcuts), entries in the song, playlist, artist and album menus and their own page in the sidebar, and run code (a JavaScript file, or WebAssembly, in a sandbox) that controls playback, the library, search and settings and talks to the web, as far as its permissions allow. Glyph finds plugins under **Settings → Plugins**, and they are listed on [glyph.my/plugins](https://glyph.my/plugins).
 
 **Full documentation: [docs.glyph.my/plugins](https://docs.glyph.my/plugins)**: [quickstart](https://docs.glyph.my/plugins/quickstart), [extensions](https://docs.glyph.my/plugins/extensions), [API reference](https://docs.glyph.my/plugins/api), [settings and menus](https://docs.glyph.my/plugins/settings-ui), [how plugins work](https://docs.glyph.my/plugins/how-it-works), [manifest reference](https://docs.glyph.my/plugins/manifest), [designing a theme](https://docs.glyph.my/plugins/themes), [looks](https://docs.glyph.my/plugins/looks), [testing](https://docs.glyph.my/plugins/testing), [publishing](https://docs.glyph.my/plugins/publishing), [troubleshooting](https://docs.glyph.my/plugins/troubleshooting).
 
-Fastest start: **[use the plugin template](https://github.com/glyphmusic/plugin-template/generate)** for a theme, or copy **[the example extension](examples/now-playing)** (Rust) for code.
+Fastest start: **[use the plugin template](https://github.com/glyphmusic/plugin-template/generate)** for a theme, copy **[Rules](extensions/glyph-rules)** for a script (plain JavaScript, no build step), or **[the example extension](examples/now-playing)** for Rust.
 
 Glyph looks for plugins in two places. It fetches both straight from GitHub on your device, without the Glyph server:
 

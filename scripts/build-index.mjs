@@ -78,7 +78,7 @@ async function codeProblem(entry, rev, main) {
     if (len > MAX_CODE) return `the code is larger than ${MAX_CODE / 1024 / 1024} MiB`;
     bytes = new Uint8Array(await r.arrayBuffer());
   }
-  return checkCode(bytes);
+  return checkCode(bytes, file);
 }
 
 /** Problems with the files of the plugin's look (style sheet, pictures, fonts, icons) at `rev`. */

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validate, checkCss, checkLookFile, lookFiles, PERMISSIONS, ITEM_TYPES} from './manifest.mjs';
+import {validate, checkCss, checkLookFile, checkCode, lookFiles, parseShortcut, PERMISSIONS, ITEM_TYPES} from './manifest.mjs';
 
 test('looks: themes and extensions may bring font, corners, pictures and a style sheet', () => {
   const ext = {schema: 2, id: 'neon', name: 'Neon', version: '1.0.0', min_app: '0.13.6', kind: 'extension', look: {font: 'serif', radius: 1.5, css: 'style.css', backgrounds: ['bg/a.webp']}};
@@ -159,4 +159,35 @@ test('a look needs a min_app that knows its parts', () => {
   assert.ok(validate({...base, min_app: '0.13.5', look: {splash: {art: ['ab']}}}).some(e => e.includes('look.splash')));
   assert.deepEqual(validate({...base, min_app: '0.13.6', look: {app_icon: 'icon.png', splash: {art: ['ab']}}}), []);
   assert.deepEqual(validate({...base, min_app: '1.0.0', look: {app_icon: 'icon.png'}}), []);
+});
+
+test('scripts, commands, more menus and an own page', () => {
+  const base = {schema: 2, id: 'rules', name: 'Rules', version: '1.0.0', min_app: '0.15.4', kind: 'extension', main: 'main.js', permissions: ['playback']};
+  assert.deepEqual(validate(base), []);
+  assert.deepEqual(validate({...base, main: 'code.wasm'}), []);
+  assert.ok(validate({...base, main: 'main.ts'}).length);
+  assert.ok(validate({...base, min_app: '0.15.3'}).some(e => e.includes('needs Glyph 0.15.4')));
+  const full = {...base, commands: [{id: 'sleep', label: 'Sleep timer', shortcut: 'Shift+Ctrl+S'}, {id: 'b', label: 'B'}],
+    menus: [{id: 'p', label: 'Sort', menu: 'playlist'}, {id: 'a', label: 'Block', menu: 'artist'}], page: {title: 'Rules'}};
+  assert.deepEqual(validate(full), []);
+  for (const bad of [
+    {commands: [{id: 'a', label: 'A'}, {id: 'a', label: 'B'}]},
+    {commands: [{id: 'a', label: 'A', shortcut: 'shift+a'}]},
+    {commands: [{id: 'a', label: 'A', shortcut: 'ctrl+f13'}]},
+    {commands: [{id: 'a', label: 'A', shortcut: 'ctrl+l'}, {id: 'b', label: 'B', shortcut: 'cmd+L'}]},
+    {commands: [{id: 'a', label: ''}]},
+    {commands: [{id: 'a', label: 'A', run: 'x'}]},
+    {menus: [{id: 'a', label: 'A', menu: 'queue'}]},
+    {page: {title: ''}},
+    {page: {title: 'x'.repeat(31)}},
+  ]) assert.ok(validate({...full, ...bad}).length, JSON.stringify(bad));
+  const {main, permissions, ...noCode} = full;
+  assert.ok(validate({...noCode, theme: {accent: '#ff8a3d'}}).some(e => e.includes('need code')));
+  assert.ok(validate({id: 'dusk', name: 'Dusk', version: '1.0.0', kind: 'theme', theme: {accent: '#ff8a3d'}, page: {title: 'X'}}).length);
+  assert.equal(parseShortcut('Shift+Ctrl+L'), 'ctrl+shift+l');
+  assert.equal(parseShortcut('alt+f5'), 'alt+f5');
+  assert.equal(parseShortcut('l'), null);
+  assert.equal(checkCode(new TextEncoder().encode('glyph.on("track", () => {});'), 'main.js'), null);
+  assert.ok(checkCode(new Uint8Array([0xff, 0xfe, 0]), 'main.js'));
+  assert.ok(checkCode(new TextEncoder().encode('x'), 'code.wasm'));
 });

@@ -97,8 +97,8 @@
     },
     "main": {
       "type": "string",
-      "pattern": "\\.wasm$",
-      "description": "The plugin's WebAssembly module, path in the repo next to the manifest"
+      "pattern": "\\.(wasm|js)$",
+      "description": "The plugin's code, path in the repo next to the manifest: a WebAssembly module (.wasm) or a script (.js, needs min_app 0.15.4)"
     },
     "permissions": {
       "type": "array",
@@ -196,6 +196,28 @@
         "additionalProperties": false
       }
     },
+    "commands": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Commands in the quick search (Ctrl+K), optionally on a shortcut; needs min_app 0.15.4",
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "properties": {
+          "id": { "$ref": "#/$defs/key" },
+          "label": { "$ref": "#/$defs/text" },
+          "shortcut": { "type": "string", "description": "Like ctrl+shift+l: ctrl, alt or shift, then a-z, 0-9 or f1-f12" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "page": {
+      "type": "object",
+      "description": "The plugin's own page in the sidebar, filled by its code with ui.page; needs min_app 0.15.4",
+      "required": ["title"],
+      "properties": { "title": { "$ref": "#/$defs/text" } },
+      "additionalProperties": false
+    },
     "menus": {
       "type": "array",
       "maxItems": 10,
@@ -214,7 +236,10 @@
           },
           "menu": {
             "enum": [
-              "song"
+              "song",
+              "playlist",
+              "artist",
+              "album"
             ]
           }
         },
@@ -419,7 +444,9 @@
           "main"
         ]
       }
-    }
+    },
+    { "if": { "required": ["commands"] }, "then": { "required": ["main"] } },
+    { "if": { "required": ["page"] }, "then": { "required": ["main"] } }
   ],
   "$defs": {
     "colour": {

@@ -54,7 +54,7 @@ for (const file of files) {
     const code = join(dirname(file), manifest.main);
     if (!existsSync(code)) problems.push(`main: ${code} does not exist (build the plugin first)`);
     else {
-      const p = checkCode(readFileSync(code));
+      const p = checkCode(readFileSync(code), manifest.main);
       if (p) problems.push(`main: ${p}`);
     }
   }
