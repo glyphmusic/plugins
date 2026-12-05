@@ -4,7 +4,7 @@
     {
       "repo": "glyphmusic/plugins",
       "path": "themes/aurora",
-      "rev": "2903955acec1a8393497b3d6010d56b05f94ab89",
+      "rev": "daa297af7d7ffc1d2686191d08830d7be3dc0620",
       "manifest": {
         "schema": 1,
         "id": "aurora",
@@ -69,7 +69,7 @@
     {
       "repo": "glyphmusic/plugins",
       "path": "themes/citrus",
-      "rev": "2903955acec1a8393497b3d6010d56b05f94ab89",
+      "rev": "daa297af7d7ffc1d2686191d08830d7be3dc0620",
       "manifest": {
         "schema": 1,
         "id": "citrus",
@@ -130,7 +130,7 @@
     {
       "repo": "glyphmusic/plugins",
       "path": "extensions/glyph-rules",
-      "rev": "2903955acec1a8393497b3d6010d56b05f94ab89",
+      "rev": "daa297af7d7ffc1d2686191d08830d7be3dc0620",
       "manifest": {
         "$schema": "https://raw.githubusercontent.com/glyphmusic/plugins/main/schema/glyph-plugin.schema.json",
         "schema": 2,
@@ -588,7 +588,7 @@
     {
       "repo": "glyphmusic/plugins",
       "path": "themes/sakura",
-      "rev": "2903955acec1a8393497b3d6010d56b05f94ab89",
+      "rev": "daa297af7d7ffc1d2686191d08830d7be3dc0620",
       "manifest": {
         "schema": 1,
         "id": "sakura",
