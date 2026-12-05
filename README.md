@@ -1,6 +1,6 @@
 # Glyph plugins
 
-Plugins for [Glyph](https://github.com/glyphmusic/apps): colour themes, looks and extensions. Extensions can rename any text, hide settings, add their own settings page, sections on Glyph's pages and song menu entries, add commands (quick search and shortcuts), entries in the song, playlist, artist and album menus and their own page in the sidebar, and run code (a JavaScript file, or WebAssembly, in a sandbox) that controls playback, the library, search and settings and talks to the web, as far as its permissions allow. Glyph finds plugins under **Settings → Plugins**, and they are listed on [glyph.my/plugins](https://glyph.my/plugins).
+Plugins for [Glyph](https://github.com/glyphmusic/apps): colour themes, looks, extensions, plugins and bundles. A plugin (`"kind": "plugin"`, `"schema": 3`) holds a theme, a look and code in one manifest, can have its own `icon`, can mark songs in lists (permission `songs`), set spacing (`look.spacing`) and add a title bar button (`page.topbar`). A bundle (`"kind": "bundle"`) lists other plugins by id and installs them together. These need Glyph 0.15.5 (`"min_app": "0.15.5"`). Extensions can rename any text, hide settings, add their own settings page, sections on Glyph's pages and song menu entries, add commands (quick search and shortcuts), entries in the song, playlist, artist and album menus and their own page in the sidebar, and run code (a JavaScript file, or WebAssembly, in a sandbox) that controls playback, the library, search and settings and talks to the web, as far as its permissions allow. Glyph finds plugins under **Settings → Plugins**, and they are listed on [glyph.my/plugins](https://glyph.my/plugins).
 
 **Full documentation: [docs.glyph.my/plugins](https://docs.glyph.my/plugins)**: [quickstart](https://docs.glyph.my/plugins/quickstart), [extensions](https://docs.glyph.my/plugins/extensions), [API reference](https://docs.glyph.my/plugins/api), [settings and menus](https://docs.glyph.my/plugins/settings-ui), [how plugins work](https://docs.glyph.my/plugins/how-it-works), [manifest reference](https://docs.glyph.my/plugins/manifest), [designing a theme](https://docs.glyph.my/plugins/themes), [looks](https://docs.glyph.my/plugins/looks), [testing](https://docs.glyph.my/plugins/testing), [publishing](https://docs.glyph.my/plugins/publishing), [troubleshooting](https://docs.glyph.my/plugins/troubleshooting).
 
@@ -50,7 +50,7 @@ To share it, link to `https://glyph.my/plugins/<id>`. That page shows your theme
 
 | Field | Required | Rules |
 |---|---|---|
-| `schema` | no | `1` for themes, `2` for extensions |
+| `schema` | no | `1` for themes, `2` for extensions, `3` for plugins and bundles |
 | `id` | yes | 2–40 characters: `a-z`, `0-9` and single dashes. It must be unique, so pick something specific. |
 | `name` | yes | up to 40 characters |
 | `version` | yes | semantic version (`1.0.0`). Raise it to ship an update. |
@@ -59,7 +59,9 @@ To share it, link to `https://glyph.my/plugins/<id>`. That page shows your theme
 | `min_app` | no | oldest Glyph version the plugin needs (`0.7.0`) |
 | `max_app` | no | newest Glyph version the plugin works with: a version (`0.14.2`) or a whole minor line (`0.14` or `0.14.x`, any patch of it). See [Versions](#versions). |
 | `changes` | no | what changed in this version, up to 300 characters. Glyph shows it with the update. |
-| `kind` | yes | `"theme"` (or `"extension"`, see below) |
+| `kind` | yes | `"theme"` (or `"extension"`, `"plugin"` or `"bundle"`, see below) |
+| `icon` | no | the plugin's own picture: path of a square `.png` (32 to 1024 pixels), `.webp` or `.svg` (no script), at most 256 KB. Needs `min_app` 0.15.5. |
+| `bundle` | for bundles | 1 to 20 plugins, each `{ "id": "sakura" }` or `{ "id": "glyph-rules", "repo": "glyphmusic/plugins" }`. A bundle has nothing else (no code, theme, look, settings or permissions). Needs `"schema": 3`. |
 | `theme.accent` | yes | `#rrggbb`: buttons, progress bars, highlights |
 | `theme.glow` | no | three `#rrggbb` colours, dark to bright, used for the background glow while nothing plays. Without them each view uses its own colours. |
 | `theme.base` | no | `#rrggbb` window background. It must stay near black (each channel at most `#24`), because text is drawn light on it. |
@@ -74,7 +76,7 @@ Glyph's built-in themes, as a starting point:
 
 ## Add a look
 
-A theme changes colours. A **look** can change the whole interface: the font, how round corners are, Glyph's icons, the app icon, background pictures and a style sheet. Add a `look` object to a theme or an extension. It is pure data (no code), so it also installs from **Community**. Looks need Glyph 0.12.11 or newer, so set `"min_app": "0.12.11"`. The app icon, an own font file, `mono`, `home`, `sidebar`, `tabs`, `sidebar_position` and `splash` need Glyph 0.13.6, so set `"min_app": "0.13.6"` when you use one. The check refuses a lower `min_app`: an older Glyph would install the plugin without those parts.
+A theme changes colours. A **look** can change the whole interface: the font, how round corners are, Glyph's icons, the app icon, background pictures and a style sheet. Add a `look` object to a theme or an extension. It is pure data (no code), so it also installs from **Community**. Looks need Glyph 0.12.11 or newer, so set `"min_app": "0.12.11"`. The app icon, an own font file, `mono`, `home`, `sidebar`, `tabs`, `sidebar_position` and `splash` need Glyph 0.13.6, so set `"min_app": "0.13.6"` when you use one. `spacing` and `spacings` (space between and inside things, 0.5 tight to 2 airy; `spacings` sets single parts: `page`, `rows`, `grids`, `cards`, `sidebar`, `player`, `menus`, `dialogs`, `buttons`, `fields`, `settings`) need Glyph 0.15.5. The check refuses a lower `min_app`: an older Glyph would install the plugin without those parts.
 
 ```json
 "look": {
@@ -171,10 +173,19 @@ An extension is `"schema": 2, "kind": "extension"` plus any of:
 | `theme` | colours, as for a theme | no |
 | `look` | font, corners, icons, background pictures and a style sheet ([see above](#add-a-look)) | no |
 | `main` | your WebAssembly module (`wasm32-unknown-unknown`, no WASI) | – |
-| `permissions` | `playback`, `library`, `search`, `settings`, `network`, `audio`, `lyrics_provider` | yes |
+| `permissions` | `playback`, `library`, `search`, `settings`, `network`, `audio`, `lyrics_provider`, `songs` (read song details, mark songs in lists; Glyph 0.15.5) | yes |
 | `network` | hosts the code may contact (`api.example.com`, `*.example.com`) | yes |
 | `settings` | your own settings page and sections on Glyph's pages | yes |
 | `menus` | entries in the song menu | yes |
+
+### Plugins and bundles
+
+`"schema": 3` and `"min_app": "0.15.5"` add two kinds:
+
+- `"kind": "plugin"` does everything an extension does (colours, a look, code, settings, menus, commands, a page) in one manifest. Any kind can have an `icon` (a square `.png`, `.webp` or `.svg`, at most 256 KB). A page can add `"topbar": true` (a button in the title bar, with a status the code sets) and an `"icon"` name.
+- `"kind": "bundle"` lists 1 to 20 other plugins (`"bundle": [{ "id": "sakura" }]`, each with an optional `repo`). It has nothing else. Glyph installs each listed plugin from the catalog with its own checks, and removing the bundle removes the plugins it installed.
+
+Details: [manifest reference](https://docs.glyph.my/plugins/manifest).
 
 Glyph runs the code in a sandbox (an interpreter with a time and memory budget). The code only reaches what its permissions allow, talks to Glyph in JSON, and can't touch your files. Users see every permission before they install, and again when an update asks for more.
 

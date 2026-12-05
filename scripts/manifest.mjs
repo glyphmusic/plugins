@@ -4,16 +4,16 @@
 // Used by build-index.mjs (the index CI) and validate.mjs (plugin makers).
 
 export const MANIFEST = 'glyph-plugin.json';
-/** Highest manifest schema: 1 themes, 2 extensions. */
-export const SCHEMA = 2;
+/** Highest manifest schema: 1 themes, 2 extensions, 3 plugins and bundles. */
+export const SCHEMA = 3;
 /** Brightest channel a theme's base may have: text is drawn light on it. */
 export const MAX_BASE_CHANNEL = 0x24;
 /** Placeholder id of glyphmusic/plugin-template; never a real plugin. */
 export const TEMPLATE_ID = 'change-me';
 /** Plugin kinds this version of the rules knows. */
-export const KINDS = ['theme', 'extension'];
+export const KINDS = ['theme', 'extension', 'plugin', 'bundle'];
 /** Permissions plugin code can ask for. */
-export const PERMISSIONS = ['playback', 'library', 'search', 'settings', 'network', 'audio', 'lyrics_provider'];
+export const PERMISSIONS = ['playback', 'library', 'search', 'settings', 'network', 'audio', 'lyrics_provider', 'songs'];
 /** Settings pages plugins can add sections to ("own": the plugin's page). */
 export const PAGES = ['own', 'playback', 'playback.content', 'playback.sources', 'audio', 'appearance', 'integrations', 'storage', 'system', 'about'];
 /** Settings controls plugins can add. */
@@ -26,6 +26,14 @@ export const MAX_CODE = 16 * 1024 * 1024;
 export const MAX_SCRIPT = 2 * 1024 * 1024;
 /** Menus a plugin can add entries to. */
 export const MENUS = ['song', 'playlist', 'artist', 'album'];
+/** Most plugins in one bundle. */
+export const MAX_BUNDLE = 20;
+/** A plugin's own icon: at most this big; a .png is square, ICON_MIN to ICON_MAX pixels. */
+export const MAX_PLUGIN_ICON = 256 * 1024;
+export const PLUGIN_ICON_MIN = 32, PLUGIN_ICON_MAX = 1024;
+/** Parts a look can space one by one (look.spacings), and the range of the numbers. */
+export const SPACING_PARTS = ['page', 'rows', 'grids', 'cards', 'sidebar', 'player', 'menus', 'dialogs', 'buttons', 'fields', 'settings'];
+export const SPACING_RANGE = [0.5, 2];
 /** Most commands one plugin may add. */
 export const MAX_COMMANDS = 20;
 /** Code written in JavaScript (`main` ends in .js) rather than WebAssembly. */
@@ -103,6 +111,7 @@ export const LOOK_SINCE = [
   ['look.home, look.sidebar and look.tabs', '0.13.6', l => ['home', 'sidebar', 'tabs'].some(k => l[k] !== undefined)],
   ['look.sidebar_position', '0.13.6', l => l.sidebar_position !== undefined],
   ['look.splash', '0.13.6', l => l.splash !== undefined],
+  ['look.spacing and look.spacings', '0.15.5', l => l.spacing !== undefined || l.spacings !== undefined],
 ];
 /** Extension parts and the first Glyph that knows them (min_app, like LOOK_SINCE). */
 export const EXTENSION_SINCE = [
@@ -110,6 +119,10 @@ export const EXTENSION_SINCE = [
   ['commands', '0.15.4', m => Array.isArray(m.commands) && m.commands.length > 0],
   ['page', '0.15.4', m => m.page !== undefined],
   ['playlist, artist and album menus', '0.15.4', m => Array.isArray(m.menus) && m.menus.some(e => (e?.menu ?? 'song') !== 'song')],
+  ['the songs permission', '0.15.5', m => Array.isArray(m.permissions) && m.permissions.includes('songs')],
+  ['page.topbar and page.icon', '0.15.5', m => isObj(m.page) && (m.page.topbar !== undefined || m.page.icon !== undefined)],
+  ['the kinds "plugin" and "bundle"', '0.15.5', m => m.kind === 'plugin' || m.kind === 'bundle'],
+  ['icon', '0.15.5', m => m.icon !== undefined],
 ];
 
 /** `a` is an older version than `b` (both like 1.2.3). */
@@ -156,7 +169,7 @@ export function validate(m) {
   const err = [];
   if (!isObj(m)) return ['the file must contain one JSON object'];
   const schema = m.schema ?? 1;
-  if (!Number.isInteger(schema) || schema < 1 || schema > SCHEMA) err.push(`schema must be 1 (themes) or 2 (extensions)`);
+  if (!Number.isInteger(schema) || schema < 1 || schema > SCHEMA) err.push('schema must be 1, 2 or 3');
   if (!validId(m.id)) err.push('id must be 2-40 characters of a-z, 0-9 and single dashes (not at the start or end)');
   if (m.id === TEMPLATE_ID) err.push(`give the plugin its own id ("${TEMPLATE_ID}" is the template's)`);
   if (typeof m.name !== 'string' || !m.name.trim() || chars(m.name) > 40) err.push('name must be 1-40 characters');
@@ -193,6 +206,10 @@ export function validate(m) {
       err.push(`${what} needs Glyph ${since}: set "min_app" to "${since}" or higher`);
     }
   }
+  if (m.icon !== undefined && (typeof m.icon !== 'string' || !m.icon || !validPath(m.icon) || !['png', 'webp', 'svg'].includes((m.icon.split('.').pop() ?? '').toLowerCase()))) {
+    err.push('icon must be the path of a .png, .webp or .svg file in the repo');
+  }
+  if (m.bundle !== undefined && m.kind !== 'bundle') err.push('only a "kind": "bundle" lists other plugins in "bundle"');
   if (m.theme !== undefined) err.push(...validateTheme(m.theme));
   if (m.look !== undefined) err.push(...validateLook(m.look));
   if (!KINDS.includes(m.kind)) {
@@ -202,6 +219,12 @@ export function validate(m) {
     if ((['main', 'strings', 'hide', 'settings', 'menus', 'commands', 'permissions', 'network'].some(f => m[f] !== undefined && !(Array.isArray(m[f]) && !m[f].length)) || m.page !== undefined)) {
       err.push('a theme has colours and a look only; use "kind": "extension" for more');
     }
+  } else if (m.kind === 'bundle') {
+    if (schema < 3) err.push('bundles need "schema": 3');
+    err.push(...validateBundle(m));
+  } else if (m.kind === 'plugin') {
+    if (schema < 3) err.push('"kind": "plugin" needs "schema": 3');
+    err.push(...validateExtension(m));
   } else {
     if (schema < 2) err.push('extensions need "schema": 2');
     err.push(...validateExtension(m));
@@ -232,9 +255,19 @@ function validateLook(l) {
   if (!isObj(l)) return ['"look" must be an object'];
   const err = [];
   const bgs = l.backgrounds ?? [], assets = l.assets ?? [], icons = l.icons ?? {};
-  if (l.font === undefined && l.mono === undefined && l.app_icon === undefined && l.home === undefined && l.sidebar === undefined && l.tabs === undefined && l.sidebar_position === undefined && l.splash === undefined && l.radius === undefined && l.css === undefined && !(Array.isArray(bgs) && bgs.length)
+  if (l.font === undefined && l.mono === undefined && l.app_icon === undefined && l.home === undefined && l.sidebar === undefined && l.tabs === undefined && l.sidebar_position === undefined && l.splash === undefined && l.radius === undefined && l.spacing === undefined && l.spacings === undefined && l.css === undefined && !(Array.isArray(bgs) && bgs.length)
     && !(Array.isArray(assets) && assets.length) && !(isObj(icons) && Object.keys(icons).length)) {
-    err.push('look: needs a font, mono, app_icon, radius, backgrounds, css, assets, icons, home, sidebar, tabs, sidebar_position or splash');
+    err.push('look: needs a font, mono, app_icon, radius, spacing, spacings, backgrounds, css, assets, icons, home, sidebar, tabs, sidebar_position or splash');
+  }
+  const [lo, hi] = SPACING_RANGE;
+  const okSpace = v => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+  if (l.spacing !== undefined && !okSpace(l.spacing)) err.push(`look.spacing must be a number from ${lo} to ${hi}`);
+  if (l.spacings !== undefined) {
+    if (!isObj(l.spacings)) err.push('look.spacings must be an object like {"rows": 0.8}');
+    else for (const [part, v] of Object.entries(l.spacings)) {
+      if (!SPACING_PARTS.includes(part)) err.push(`look.spacings: "${part}" is not a part (${SPACING_PARTS.join(', ')})`);
+      else if (!okSpace(v)) err.push(`look.spacings.${part} must be a number from ${lo} to ${hi}`);
+    }
   }
   if (l.sidebar_position !== undefined && !SIDEBAR_POSITIONS.includes(l.sidebar_position)) err.push('look.sidebar_position must be "left" or "right"');
   if (l.splash !== undefined) {
@@ -488,8 +521,53 @@ function validateExtension(m) {
   // Own page in the sidebar
   if (m.page !== undefined && (!isObj(m.page) || !isText(m.page.title) || textEmpty(m.page.title) || textLen(m.page.title) > 30)) {
     err.push('page: needs a title of 1-30 characters');
+  } else if (isObj(m.page)) {
+    if (m.page.topbar !== undefined && typeof m.page.topbar !== 'boolean') err.push('page.topbar must be true or false');
+    if (m.page.icon !== undefined && (typeof m.page.icon !== 'string' || (m.page.icon !== '' && !/^[a-z0-9-]{1,40}$/.test(m.page.icon)))) {
+      err.push('page.icon must be an icon name like "radio"');
+    }
   }
   return err;
+}
+
+/** A bundle only lists other plugins (by id, optional repo); the plugins hold everything else. */
+function validateBundle(m) {
+  const err = [];
+  const nonEmpty = f => m[f] !== undefined && !(Array.isArray(m[f]) && !m[f].length) && !(isObj(m[f]) && !Object.keys(m[f]).length);
+  if (['main', 'theme', 'look', 'strings', 'hide', 'settings', 'menus', 'commands', 'page', 'permissions', 'network'].some(nonEmpty)) {
+    err.push('a bundle only lists plugins ("bundle"); put colours, a look or code in one of them');
+  }
+  const list = m.bundle;
+  if (!Array.isArray(list) || !list.length || list.length > MAX_BUNDLE) { err.push(`a bundle lists 1 to ${MAX_BUNDLE} plugins`); return err; }
+  list.forEach((b, i) => {
+    if (!isObj(b) || Object.keys(b).some(k => k !== 'id' && k !== 'repo')) err.push('bundle: each entry is { "id", "repo" } (repo is optional)');
+    else if (!validId(b.id) || b.id === m.id || b.id === TEMPLATE_ID) err.push("bundle: each id is another plugin's id (2-40 of a-z, 0-9 and single dashes)");
+    else if (list.slice(0, i).some(o => o?.id === b.id)) err.push('bundle: each plugin only once');
+    else if (b.repo !== undefined && b.repo !== '' && !validRepo(b.repo)) err.push('bundle: repo must be like owner/name');
+  });
+  return err;
+}
+
+/** Problem with the plugin's own icon file `name` (path `m.icon`), or null. */
+export function checkPluginIcon(name, bytes) {
+  if (bytes.length > MAX_PLUGIN_ICON) return `${name}: the icon is at most ${MAX_PLUGIN_ICON / 1024} KB`;
+  const ext = (name.split('.').pop() ?? '').toLowerCase();
+  const b = bytes;
+  if (ext === 'png') {
+    if (b.length < 24 || [0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10].some((x, i) => b[i] !== x) || String.fromCharCode(...b.slice(12, 16)) !== 'IHDR') return `${name}: the icon is not a PNG file`;
+    const side = i => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0;
+    const w = side(16), h = side(20);
+    if (w !== h || w < PLUGIN_ICON_MIN || w > PLUGIN_ICON_MAX) return `${name}: the icon must be square, ${PLUGIN_ICON_MIN} to ${PLUGIN_ICON_MAX} pixels (it is ${w} x ${h})`;
+    return null;
+  }
+  if (ext === 'webp') return b.length > 12 && String.fromCharCode(...b.slice(0, 4)) === 'RIFF' && String.fromCharCode(...b.slice(8, 12)) === 'WEBP' ? null : `${name}: the icon is not a WebP file`;
+  if (ext === 'svg') {
+    let t;
+    try { t = new TextDecoder('utf-8', {fatal: true}).decode(bytes); } catch { return `${name}: the icon is not UTF-8 text`; }
+    if (!t.includes('<svg')) return `${name}: the icon is not an SVG file`;
+    return /<script/i.test(t) ? `${name}: an SVG icon may not have a <script>` : null;
+  }
+  return `${name}: the icon must be a .png, .webp or .svg file`;
 }
 
 function validateItem(section, i) {

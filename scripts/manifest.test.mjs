@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {validate, checkCss, checkLookFile, checkCode, lookFiles, parseShortcut, PERMISSIONS, ITEM_TYPES} from './manifest.mjs';
+import {validate, checkCss, checkLookFile, checkCode, checkPluginIcon, lookFiles, parseShortcut, PERMISSIONS, ITEM_TYPES} from './manifest.mjs';
 
 test('looks: themes and extensions may bring font, corners, pictures and a style sheet', () => {
   const ext = {schema: 2, id: 'neon', name: 'Neon', version: '1.0.0', min_app: '0.13.6', kind: 'extension', look: {font: 'serif', radius: 1.5, css: 'style.css', backgrounds: ['bg/a.webp']}};
@@ -190,4 +190,25 @@ test('scripts, commands, more menus and an own page', () => {
   assert.equal(checkCode(new TextEncoder().encode('glyph.on("track", () => {});'), 'main.js'), null);
   assert.ok(checkCode(new Uint8Array([0xff, 0xfe, 0]), 'main.js'));
   assert.ok(checkCode(new TextEncoder().encode('x'), 'code.wasm'));
+});
+
+test('schema 3: plugins, bundles, icons, spacing, a title bar page and the songs permission', () => {
+  const plugin = {schema: 3, id: 'saved', name: 'Saved', version: '1.0.0', min_app: '0.15.5', kind: 'plugin', main: 'main.js',
+    permissions: ['songs'], icon: 'icon.png', theme: {accent: '#ff8a3d'}, look: {spacing: 0.8, spacings: {rows: 0.6}}, page: {title: 'Saved', topbar: true, icon: 'radio'}};
+  assert.deepEqual(validate(plugin), []);
+  assert.ok(validate({...plugin, schema: 2}).some(e => e.includes('needs "schema": 3')));
+  assert.ok(validate({...plugin, min_app: '0.15.4'}).length);
+  assert.ok(validate({...plugin, look: {spacing: 3}}).length);
+  assert.ok(validate({...plugin, look: {spacings: {moon: 1}}}).length);
+  assert.ok(validate({...plugin, icon: 'icon.gif'}).length);
+  assert.ok(validate({...plugin, page: {title: 'X', topbar: 'yes'}}).length);
+  const bundle = {schema: 3, id: 'pack', name: 'Pack', version: '1.0.0', min_app: '0.15.5', kind: 'bundle', bundle: [{id: 'sakura'}, {id: 'glyph-rules', repo: 'glyphmusic/plugins'}]};
+  assert.deepEqual(validate(bundle), []);
+  assert.ok(validate({...bundle, bundle: []}).length);
+  assert.ok(validate({...bundle, bundle: [{id: 'sakura'}, {id: 'sakura'}]}).length);
+  assert.ok(validate({...bundle, main: 'main.js'}).length);
+  assert.ok(validate({...plugin, bundle: [{id: 'sakura'}]}).length);
+  assert.equal(checkPluginIcon('a.svg', new TextEncoder().encode('<svg></svg>')), null);
+  assert.ok(checkPluginIcon('a.svg', new TextEncoder().encode('<svg><script>x</script></svg>')));
+  assert.ok(checkPluginIcon('a.png', new Uint8Array(40)));
 });

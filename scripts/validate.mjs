@@ -17,7 +17,7 @@
 
 import {readFileSync, existsSync} from 'node:fs';
 import {dirname, join} from 'node:path';
-import {MANIFEST, validate, hexValue, checkCode, checkLookFile, lookFiles} from './manifest.mjs';
+import {MANIFEST, validate, hexValue, checkCode, checkLookFile, checkPluginIcon, lookFiles} from './manifest.mjs';
 
 const files = process.argv.slice(2);
 if (!files.length) files.push(MANIFEST);
@@ -58,6 +58,15 @@ for (const file of files) {
       if (p) problems.push(`main: ${p}`);
     }
   }
+  // The plugin's own icon next to a local manifest.
+  if (!problems.length && manifest.icon && !/^https?:\/\//.test(file)) {
+    const at = join(dirname(file), manifest.icon);
+    if (!existsSync(at)) problems.push(`icon: ${at} does not exist`);
+    else {
+      const p = checkPluginIcon(manifest.icon, readFileSync(at));
+      if (p) problems.push(`icon: ${p}`);
+    }
+  }
   // The look's files next to a local manifest.
   if (!problems.length && manifest.look && !/^https?:\/\//.test(file)) {
     for (const name of lookFiles(manifest)) {
@@ -92,7 +101,8 @@ for (const file of files) {
     if (l.assets?.length) console.log(`  assets  ${l.assets.join(', ')}`);
     if (l.icons && Object.keys(l.icons).length) console.log(`  icons   ${Object.keys(l.icons).join(', ')}`);
   }
-  if (manifest.kind === 'extension') {
+  if (manifest.bundle?.length) console.log(`  bundle      ${manifest.bundle.map(b => b.id).join(', ')}`);
+  if (manifest.kind === 'extension' || manifest.kind === 'plugin') {
     const list = (label, items) => items?.length && console.log(`  ${label.padEnd(12)}${items.join(', ')}`);
     if (manifest.main) console.log(`  code        ${manifest.main}`);
     list('permissions', manifest.permissions);

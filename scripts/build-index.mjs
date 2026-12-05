@@ -27,7 +27,7 @@
 import {readFileSync, writeFileSync, readdirSync, existsSync} from 'node:fs';
 import {execSync} from 'node:child_process';
 
-import {MANIFEST, MAX_CODE, MAX_LOOK_TOTAL, checkCode, checkLookFile, lookFiles, lookMaxSize, semver, validate, validRepo, validPath} from './manifest.mjs';
+import {MANIFEST, MAX_CODE, MAX_LOOK_TOTAL, checkCode, checkLookFile, checkPluginIcon, lookFiles, lookMaxSize, semver, validate, validRepo, validPath} from './manifest.mjs';
 
 /** Most earlier versions listed per plugin (as Glyph keeps them). */
 const MAX_VERSIONS = 10;
@@ -79,6 +79,23 @@ async function codeProblem(entry, rev, main) {
     bytes = new Uint8Array(await r.arrayBuffer());
   }
   return checkCode(bytes, file);
+}
+
+/** Problem with the plugin's own icon at `rev`, or null. */
+async function iconProblem(entry, rev, icon) {
+  const file = entry.path ? `${entry.path}/${icon}` : icon;
+  let bytes;
+  if (entry.repo === SELF && entry.rev === 'self') {
+    const local = new URL(file, root);
+    if (!existsSync(local)) return `${file} (icon) does not exist in this repo`;
+    bytes = readFileSync(local);
+  } else {
+    const url = `https://raw.githubusercontent.com/${entry.repo}/${rev}/${file}`;
+    const r = await fetch(url, {headers: {'user-agent': 'glyph-plugins-index'}});
+    if (!r.ok) return `${url} (icon): HTTP ${r.status}`;
+    bytes = new Uint8Array(await r.arrayBuffer());
+  }
+  return checkPluginIcon(icon, bytes);
 }
 
 /** Problems with the files of the plugin's look (style sheet, pictures, fonts, icons) at `rev`. */
@@ -212,6 +229,10 @@ for (const f of files) {
   if (manifest?.id && ids.has(manifest.id)) errs.push(`id ${manifest.id} is used twice`);
   if (!errs.length && manifest.main) {
     const p = await codeProblem(entry, rev, manifest.main);
+    if (p) errs.push(p);
+  }
+  if (!errs.length && manifest.icon) {
+    const p = await iconProblem(entry, rev, manifest.icon);
     if (p) errs.push(p);
   }
   if (!errs.length && manifest.look) errs.push(...await lookProblems(entry, rev, manifest));
