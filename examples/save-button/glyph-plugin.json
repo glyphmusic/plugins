@@ -1,0 +1,31 @@
+{
+  "$schema": "https://raw.githubusercontent.com/glyphmusic/plugins/main/schema/glyph-plugin.schema.json",
+  "schema": 3,
+  "id": "save-button",
+  "name": "Save button",
+  "version": "1.0.0",
+  "author": "glyphmusic",
+  "description": "A button in the player bar that saves the playing song for offline listening. Example of a slot.",
+  "license": "MIT",
+  "min_app": "0.16.1",
+  "kind": "plugin",
+  "main": "main.js",
+  "permissions": ["playback", "downloads"],
+  "slots": [
+    { "id": "save", "place": "player", "title": { "en": "Save for offline", "de": "Offline speichern" } }
+  ],
+  "strings": {
+    "en": {
+      "save-button.save": "Save offline",
+      "save-button.saving": "Saving…",
+      "save-button.saved": "Saved",
+      "save-button.started": "Saving {title} for offline listening"
+    },
+    "de": {
+      "save-button.save": "Offline speichern",
+      "save-button.saving": "Wird gespeichert…",
+      "save-button.saved": "Gespeichert",
+      "save-button.started": "{title} wird für offline gespeichert"
+    }
+  }
+}

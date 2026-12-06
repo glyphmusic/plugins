@@ -56,6 +56,13 @@ for (const file of files) {
     else {
       const p = checkCode(readFileSync(code), manifest.main);
       if (p) problems.push(`main: ${p}`);
+      // Own text keys the script names ("<id>.key") need an English text.
+      if (manifest.main.endsWith('.js')) {
+        const id = manifest.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const en = manifest.strings?.en ?? {};
+        const used = new Set([...readFileSync(code, 'utf8').matchAll(new RegExp(`["'\`](${id}\\.[A-Za-z0-9_.-]+)["'\`]`, 'g'))].map(x => x[1]));
+        for (const k of used) if (!Object.hasOwn(en, k)) problems.push(`strings: the code uses "${k}" but "en" has no text for it`);
+      }
     }
   }
   // The plugin's own icon next to a local manifest.

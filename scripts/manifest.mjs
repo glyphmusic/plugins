@@ -13,7 +13,24 @@ export const TEMPLATE_ID = 'change-me';
 /** Plugin kinds this version of the rules knows. */
 export const KINDS = ['theme', 'extension', 'plugin', 'bundle'];
 /** Permissions plugin code can ask for. */
-export const PERMISSIONS = ['playback', 'library', 'search', 'settings', 'network', 'audio', 'lyrics_provider', 'songs'];
+export const PERMISSIONS = ['playback', 'library', 'search', 'settings', 'network', 'audio', 'lyrics_provider', 'songs', 'downloads'];
+/** Places where a plugin's code shows its own HTML in a locked box (`slots`, glyph-core/src/plugins/slots.rs). */
+export const SLOT_PLACES = ['home.top', 'home.bottom', 'sidebar', 'player', 'now_playing', 'search', 'library', 'page', 'settings'];
+/** Most slots one plugin may have, and the most HTML one slot shows (`ui.slot`). */
+export const MAX_SLOTS = 8;
+export const MAX_SLOT_HTML = 64 * 1024;
+/** What slot HTML may not have (the app's check_slot_html): nothing that runs, loads, embeds, navigates or submits. */
+const SLOT_BANNED = ['<script', '<iframe', '<frame', '<object', '<embed', '<applet', '<link', '<meta', '<base', '<portal', '<form', 'javascript:', 'vbscript:', '@import', 'http-equiv', 'srcdoc'];
+/** Problem with HTML a plugin puts into a slot, or null. */
+export function checkSlotHtml(html) {
+  if (typeof html !== 'string') return 'html must be text';
+  if (html.length > MAX_SLOT_HTML) return `html may have at most ${MAX_SLOT_HTML / 1024} KB`;
+  const low = html.toLowerCase();
+  const b = SLOT_BANNED.find(x => low.includes(x));
+  if (b) return `html may not use ${b} (slots show HTML and CSS only; buttons talk to the plugin with data-action)`;
+  if (html.includes('\0')) return 'html may not contain NUL characters';
+  return null;
+}
 /** Settings pages plugins can add sections to ("own": the plugin's page). */
 export const PAGES = ['own', 'playback', 'playback.content', 'playback.sources', 'audio', 'appearance', 'integrations', 'storage', 'system', 'about'];
 /** Settings controls plugins can add. */
@@ -123,6 +140,8 @@ export const EXTENSION_SINCE = [
   ['page.topbar and page.icon', '0.15.5', m => isObj(m.page) && (m.page.topbar !== undefined || m.page.icon !== undefined)],
   ['the kinds "plugin" and "bundle"', '0.15.5', m => m.kind === 'plugin' || m.kind === 'bundle'],
   ['icon', '0.15.5', m => m.icon !== undefined],
+  ['slots', '0.16.1', m => Array.isArray(m.slots) && m.slots.length > 0],
+  ['the downloads permission', '0.16.1', m => Array.isArray(m.permissions) && m.permissions.includes('downloads')],
 ];
 
 /** `a` is an older version than `b` (both like 1.2.3). */
@@ -216,7 +235,7 @@ export function validate(m) {
     err.push(`kind must be one of: ${KINDS.join(', ')} (got ${JSON.stringify(m.kind)})`);
   } else if (m.kind === 'theme') {
     if (m.theme === undefined) err.push('a theme plugin needs a "theme" object');
-    if ((['main', 'strings', 'hide', 'settings', 'menus', 'commands', 'permissions', 'network'].some(f => m[f] !== undefined && !(Array.isArray(m[f]) && !m[f].length)) || m.page !== undefined)) {
+    if ((['main', 'strings', 'hide', 'settings', 'menus', 'commands', 'permissions', 'network', 'slots'].some(f => m[f] !== undefined && !(Array.isArray(m[f]) && !m[f].length)) || m.page !== undefined)) {
       err.push('a theme has colours and a look only; use "kind": "extension" for more');
     }
   } else if (m.kind === 'bundle') {
@@ -443,8 +462,8 @@ function validateExtension(m) {
   }
   if (m.main !== undefined) {
     if (typeof m.main !== 'string' || !m.main || !validPath(m.main) || !(m.main.endsWith('.wasm') || m.main.endsWith('.js'))) err.push('main must be the path of a .wasm or .js file in the repo');
-  } else if (settings.length || menus.length || commands.length || m.page !== undefined || perms.length) {
-    err.push('settings, menus, commands, a page and permissions need code ("main")');
+  } else if (settings.length || menus.length || commands.length || m.page !== undefined || perms.length || (Array.isArray(m.slots) && m.slots.length)) {
+    err.push('settings, menus, commands, a page, slots and permissions need code ("main")');
   }
   if (!Array.isArray(perms) || perms.some(p => !PERMISSIONS.includes(p))) err.push(`permissions are a list of: ${PERMISSIONS.join(', ')}`);
   if (!Array.isArray(network) || network.length > 20 || network.some(h => !validHost(h))) err.push('network takes up to 20 host names like api.example.com or *.example.com');
@@ -461,6 +480,8 @@ function validateExtension(m) {
         if (!validTextKey(k)) err.push(`strings: "${k}" is not a valid text key`);
         else if (!k.startsWith(`${m.id}.`) && isProtected(k)) err.push(`strings: "${k}" can't be replaced (plugin warnings, account and assistant texts stay Glyph's)`);
         if (typeof v !== 'string' || chars(v) > 500) err.push(`strings: "${k}" must be text of at most 500 characters`);
+        // English is the fallback for every other language, so own texts need it.
+        if (k.startsWith(`${m.id}.`) && !(isObj(strings.en) && Object.hasOwn(strings.en, k))) err.push(`strings: "${k}" needs an English text ("en"), used when a language has none`);
       }
     }
   }
@@ -527,6 +548,25 @@ function validateExtension(m) {
       err.push('page.icon must be an icon name like "radio"');
     }
   }
+  // Slots: own HTML in fixed places, each in a locked box
+  if (m.slots !== undefined) {
+    if (!Array.isArray(m.slots) || m.slots.length > MAX_SLOTS) err.push(`slots: a list of at most ${MAX_SLOTS}`);
+    else {
+      const ids = new Set(), places = new Set();
+      for (const s of m.slots) {
+        if (!isObj(s) || !validKey(s.id)) { err.push(`slots: id "${s?.id}" must be 1-40 of a-z, 0-9, _ and -`); continue; }
+        const extra = Object.keys(s).filter(k => !['id', 'place', 'title'].includes(k));
+        if (extra.length) err.push(`slots.${s.id}: unknown field ${extra[0]}`);
+        if (ids.has(s.id)) err.push(`slots: id "${s.id}" is used twice`);
+        ids.add(s.id);
+        if (!SLOT_PLACES.includes(s.place)) err.push(`slots.${s.id}: place must be one of ${SLOT_PLACES.join(', ')}`);
+        else if (places.has(s.place)) err.push(`slots: one slot per place ("${s.place}" is used twice)`);
+        places.add(s.place);
+        if (s.place === 'page' && m.page === undefined) err.push(`slots.${s.id}: is on the plugin's page, which needs a "page"`);
+        if (s.title !== undefined && (!isText(s.title) || textLen(s.title) > 40)) err.push(`slots.${s.id}: title must be text of at most 40 characters`);
+      }
+    }
+  }
   return err;
 }
 
@@ -534,7 +574,7 @@ function validateExtension(m) {
 function validateBundle(m) {
   const err = [];
   const nonEmpty = f => m[f] !== undefined && !(Array.isArray(m[f]) && !m[f].length) && !(isObj(m[f]) && !Object.keys(m[f]).length);
-  if (['main', 'theme', 'look', 'strings', 'hide', 'settings', 'menus', 'commands', 'page', 'permissions', 'network'].some(nonEmpty)) {
+  if (['main', 'theme', 'look', 'strings', 'hide', 'settings', 'menus', 'commands', 'page', 'slots', 'permissions', 'network'].some(nonEmpty)) {
     err.push('a bundle only lists plugins ("bundle"); put colours, a look or code in one of them');
   }
   const list = m.bundle;

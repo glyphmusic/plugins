@@ -212,3 +212,35 @@ test('schema 3: plugins, bundles, icons, spacing, a title bar page and the songs
   assert.ok(checkPluginIcon('a.svg', new TextEncoder().encode('<svg><script>x</script></svg>')));
   assert.ok(checkPluginIcon('a.png', new Uint8Array(40)));
 });
+
+test('slots: own HTML in fixed places, and the downloads permission', async () => {
+  const {checkSlotHtml, SLOT_PLACES, MAX_SLOTS} = await import('./manifest.mjs');
+  const plugin = {schema: 3, id: 'saver', name: 'Saver', version: '1.0.0', min_app: '0.16.1', kind: 'plugin', main: 'main.js',
+    permissions: ['playback', 'downloads'], slots: [{id: 'save', place: 'player', title: 'Save button'}, {id: 'tips', place: 'home.top'}]};
+  assert.deepEqual(validate(plugin), []);
+  assert.ok(PERMISSIONS.includes('downloads'));
+  // Needs Glyph 0.16.1 and code; one slot per place and id; known places only.
+  assert.ok(validate({...plugin, min_app: '0.16.0'}).some(e => e.includes('0.16.1')));
+  assert.ok(validate({...plugin, main: undefined, permissions: []}).some(e => e.includes('need code')));
+  for (const slots of [
+    [{id: 'a', place: 'player'}, {id: 'b', place: 'player'}],
+    [{id: 'a', place: 'player'}, {id: 'a', place: 'sidebar'}],
+    [{id: 'Bad Id', place: 'player'}],
+    [{id: 'a', place: 'moon'}],
+    [{id: 'a', place: 'page'}],
+    [{id: 'a', place: 'player', script: 'x.js'}],
+    [{id: 'a', place: 'player', title: 'x'.repeat(41)}],
+    SLOT_PLACES.slice(0, MAX_SLOTS + 1).map((p, i) => ({id: `s${i}`, place: p})),
+    'player',
+  ]) {
+    assert.ok(validate({...plugin, page: undefined, slots}).length, JSON.stringify(slots).slice(0, 80));
+  }
+  assert.deepEqual(validate({...plugin, page: {title: 'Mine'}, slots: [{id: 'own', place: 'page'}]}), []);
+  assert.ok(validate({id: 'dusk', name: 'Dusk', version: '1.0.0', kind: 'theme', theme: {accent: '#ff8a3d'}, slots: [{id: 'a', place: 'player'}]}).length);
+  // What a slot may show: HTML and CSS, never anything that runs, loads or navigates.
+  assert.equal(checkSlotHtml('<style>.b{color:var(--accent)}</style><button data-action="save">Save</button>'), null);
+  for (const bad of ['<script>x</script>', '<IFRAME src=x>', '<meta http-equiv="refresh" content="0;url=https://x">', '<a href="javascript:x">x</a>',
+    '<style>@import url(https://x/a.css)</style>', '<form action=https://x>', '<base href=https://x/>', 'a'.repeat(64 * 1024 + 1), 42]) {
+    assert.ok(checkSlotHtml(bad), String(bad).slice(0, 40));
+  }
+});

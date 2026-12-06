@@ -136,7 +136,8 @@
           "network",
           "audio",
           "lyrics_provider",
-          "songs"
+          "songs",
+          "downloads"
         ]
       }
     },
@@ -232,6 +233,21 @@
           "id": { "$ref": "#/$defs/key" },
           "label": { "$ref": "#/$defs/text" },
           "shortcut": { "type": "string", "description": "Like ctrl+shift+l: ctrl, alt or shift, then a-z, 0-9 or f1-f12" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "slots": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "Places where the code shows its own HTML (glyph.slot), each in a locked box: a sandboxed frame that can't reach Glyph's page, the account or the network. One slot per place. Needs min_app 0.16.1.",
+      "items": {
+        "type": "object",
+        "required": ["id", "place"],
+        "properties": {
+          "id": { "$ref": "#/$defs/key" },
+          "place": { "enum": ["home.top", "home.bottom", "sidebar", "player", "now_playing", "search", "library", "page", "settings"] },
+          "title": { "$ref": "#/$defs/text", "description": "What the slot is (screen readers, the plugin's details); at most 40 characters." }
         },
         "additionalProperties": false
       }
@@ -463,7 +479,7 @@
       }
     },
     { "if": { "properties": { "kind": { "enum": ["plugin", "bundle"] } }, "required": ["kind"] }, "then": { "required": ["schema"], "properties": { "schema": { "const": 3 } } } },
-    { "if": { "properties": { "kind": { "const": "bundle" } }, "required": ["kind"] }, "then": { "required": ["bundle"], "not": { "anyOf": [ { "required": ["main"] }, { "required": ["theme"] }, { "required": ["look"] }, { "required": ["settings"] }, { "required": ["menus"] }, { "required": ["commands"] }, { "required": ["page"] }, { "required": ["permissions"] }, { "required": ["network"] } ] } } },
+    { "if": { "properties": { "kind": { "const": "bundle" } }, "required": ["kind"] }, "then": { "required": ["bundle"], "not": { "anyOf": [ { "required": ["main"] }, { "required": ["theme"] }, { "required": ["look"] }, { "required": ["settings"] }, { "required": ["menus"] }, { "required": ["commands"] }, { "required": ["page"] }, { "required": ["slots"] }, { "required": ["permissions"] }, { "required": ["network"] } ] } } },
     {
       "if": {
         "required": [
@@ -489,7 +505,8 @@
       }
     },
     { "if": { "required": ["commands"] }, "then": { "required": ["main"] } },
-    { "if": { "required": ["page"] }, "then": { "required": ["main"] } }
+    { "if": { "required": ["page"] }, "then": { "required": ["main"] } },
+    { "if": { "required": ["slots"] }, "then": { "required": ["main"] } }
   ],
   "$defs": {
     "colour": {

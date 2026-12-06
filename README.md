@@ -13,9 +13,11 @@ Glyph looks for plugins in two places. It fetches both straight from GitHub on y
 | **Listed** | `index.json` in this repo. Each version is checked against the plugin rules (valid file, pinned version) before it is added. | everything |
 | **Community** | every GitHub repo with the topic [`glyph-plugin`](https://github.com/topics/glyph-plugin). Nobody checks these. | plugins without code only (themes, looks, texts, hidden rows) |
 
+The **web player** has plugins too, also straight from GitHub and kept in the browser. There, themes, looks (fonts, corners, spacing, icons, style sheet, layout), texts and hidden rows work; plugin code only runs in the app. A plugin that is only code shows "Only in the app" on the web.
+
 Glyph caches the list for an hour. **Refresh** loads it again. Old versions of Glyph show plugins they don't understand as "Needs a newer Glyph".
 
-> **Plugins are made by their authors, not by Glyph.** Glyph cannot say whether a plugin is good or bad, and people install plugins at their own risk. Being listed here only means the manifest follows the rules below; it is no review of quality or safety. Glyph shows this warning before the first install of each plugin.
+> **Plugins are made by their authors, not by Glyph.** Glyph cannot say whether a plugin is good or bad, and people install plugins at their own risk. Being listed here only means the manifest follows the rules below; it is no review of quality or safety. Glyph shows this warning before the first install of each plugin. Plugins whose repo belongs to the `glyphmusic` organisation are Glyph's own: they show **By Glyph** and install without the warning (decided by the repo owner, never the `author` field).
 
 ## Make a theme
 
@@ -168,12 +170,12 @@ An extension is `"schema": 2, "kind": "extension"` plus any of:
 
 | Field | What it does | Needs code |
 |---|---|---|
-| `strings` | texts by language: your own (`<id>.…`) and replacements for any of Glyph's | no |
+| `strings` | texts by language: your own (`<id>.…`) and replacements for any of Glyph's. Each of your own keys needs an `en` text; a language without the key shows the English one | no |
 | `hide` | Glyph settings rows to hide, by label key | no |
 | `theme` | colours, as for a theme | no |
 | `look` | font, corners, icons, background pictures and a style sheet ([see above](#add-a-look)) | no |
 | `main` | your WebAssembly module (`wasm32-unknown-unknown`, no WASI) | – |
-| `permissions` | `playback`, `library`, `search`, `settings`, `network`, `audio`, `lyrics_provider`, `songs` (read song details, mark songs in lists; Glyph 0.15.5) | yes |
+| `permissions` | `playback`, `library`, `search`, `settings`, `network`, `audio`, `lyrics_provider`, `songs` (read song details, mark songs in lists; Glyph 0.15.5), `downloads` (save songs and playlists for offline listening; Glyph 0.16.1) | yes |
 | `network` | hosts the code may contact (`api.example.com`, `*.example.com`) | yes |
 | `settings` | your own settings page and sections on Glyph's pages | yes |
 | `menus` | entries in the song menu | yes |
@@ -187,9 +189,32 @@ An extension is `"schema": 2, "kind": "extension"` plus any of:
 
 Details: [manifest reference](https://docs.glyph.my/plugins/manifest).
 
+### Slots: your own HTML in Glyph
+
+With Glyph 0.16.1 (`"min_app": "0.16.1"`) a plugin with code can put its own HTML and CSS into fixed places: `home.top`, `home.bottom`, `sidebar`, `player`, `now_playing`, `search`, `library`, `page` and `settings`. Declare them in `slots` (`[{ "id": "save", "place": "player", "title": "Save for offline" }]`, one per place, up to 8), fill them with `glyph.slot(id, html)`, and answer presses with `glyph.onSlot(id, (e) => …)`: any element with `data-action="name"` sends a `slot` event with the action and the values of the slot's named fields.
+
+Each slot is a locked box: a sandboxed frame with its own empty origin and a content policy that runs only Glyph's small bridge script and loads nothing from the network (pictures and fonts go in as `data:`). It can't see Glyph's page, the account or cookies, and links and forms don't work. Example: [`examples/save-button`](examples/save-button) puts a *Save offline* button in the player bar. Guide: [Slots](https://docs.glyph.my/plugins/slots).
+
+Glyph 0.16.1 also adds app actions: `ui.search` with a `filter` (or `run: false` to only fill the field), `ui.navigate` (open Home, the library, a playlist, the queue, lyrics, …), `queue.play_next`, `player.radio` and, with the `downloads` permission, `library.download` (a song, several, a playlist, or the playing song). Account, keys and server calls stay closed to plugins.
+
 Glyph runs the code in a sandbox (an interpreter with a time and memory budget). The code only reaches what its permissions allow, talks to Glyph in JSON, and can't touch your files. Users see every permission before they install, and again when an update asks for more.
 
 Plugins with code install only from **Listed**: open a pull request here once your plugin works. See [the example extension](examples/now-playing) and the [API reference](https://docs.glyph.my/plugins/api).
+
+## Tools for you and AI agents
+
+Four scripts in `scripts/` (Node 22+, no dependencies) make a loop an AI agent can run on its own: search, edit, check, look, fix. The [plugin template](https://github.com/glyphmusic/plugin-template) has the full guide in its `AGENTS.md`.
+
+Glyph itself answers the same over MCP, with no setup and nothing to install (Settings › Integrations › AI assistants): `plugin_api_search`, `check_own_plugin`, `install_own_plugin` and `screenshot`. That is the real app, so plugin code runs and the pictures are exactly what the user sees. The scripts below are for everything without the app: the browser demo, CI, or Glyph not running.
+
+| Script | What it does |
+|---|---|
+| `node scripts/api.mjs <words>` | Searches everything a plugin can use or change: manifest fields, permissions, script functions and events, look parts (spacing, corners, layout), style sheet hooks and variables, icon names, Glyph's text keys (for `strings` and `hide`) and the docs. `--kind function`, `--kind text`, `--json`, `--kinds`. |
+| `node scripts/validate.mjs` | Checks `glyph-plugin.json` and its files with Glyph's rules. |
+| `node scripts/mcp.mjs` | The same three as an MCP server (stdio) for AI assistants: `search_plugin_api`, `validate_plugin`, `preview_plugin` (returns the screenshots as images). `--apps <clone of glyphmusic/apps>` starts the demo app when it is not running. |
+| `node scripts/preview.mjs [folder]` | Screenshots of the plugin inside Glyph's demo app (home, a list, the player, its settings and its own page, computer and phone size) into `./preview/`. Needs Chrome, Edge or Chromium and the demo app running: `npm --prefix glyph-apps/glyph-ui run dev` (or `--app <url>`). The plugin's code does not run there. |
+
+`api.mjs` reads `reference.json`. Rebuild it whenever the plugin API, the plugin docs or Glyph's texts change, from this repo with `glyph-apps` and `glyph-docs` next to it: `node scripts/build-reference.mjs`, then commit it.
 
 ## License
 
