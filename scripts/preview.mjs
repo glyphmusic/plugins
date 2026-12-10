@@ -137,7 +137,7 @@ const page = (m, p) => send(m, p, sessionId);
 await page('Page.enable');
 await page('Runtime.enable');
 // No first-start tips over the screens (CoachMark.svelte keys).
-await page('Page.addScriptToEvaluateOnNewDocument', {source: `try { for (const k of ['glyph.guide.home_v1', 'glyph.np_guide_v1', 'glyph.guide.mobile_v1', 'glyph.guide.mobile_np_v1']) localStorage.setItem(k, '1'); } catch {}`});
+await page('Page.addScriptToEvaluateOnNewDocument', {source: `try { for (const k of ['glyph.guide.home_v1', 'glyph.np_guide_v1', 'glyph.guide.mobile_v1', 'glyph.guide.mobile_np_v1', 'glyph.auto_plugin.seen.jolly']) localStorage.setItem(k, '1'); } catch {}`});
 await page('Emulation.setLocaleOverride', {locale: opt.lang}).catch(() => {});
 
 const problems = new Set();

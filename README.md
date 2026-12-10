@@ -108,6 +108,8 @@ Every field is optional, but a look needs at least one. File paths are relative 
 | `css` | a `.css` file, at most 128 KB, added after Glyph's own styles for every window, menu and dialog. |
 | `assets` | up to 40 files the style sheet may use with `url()`: fonts (`.woff2`, `.woff`, `.ttf`, `.otf`) and pictures (`.png`, `.jpg`, `.webp`, `.gif`, `.svg`), at most 2 MB each. |
 | `icons` | Glyph icons to replace: icon name → `.svg` file (at most 32 KB). Names are the file names in [Glyph's icon folder](https://github.com/glyphmusic/apps/tree/main/assets/icons/ui) without `.svg`. Glyph draws the icon in the text colour, so only the shape counts. Toggles use `<name>-fill` when on (`heart-fill`), so replace both. |
+| `icons_hover` | Optional hover-state `.svg` per icon name (same rules as `icons`): smoothly revealed when hovering the icon's button (e.g. a glowing star on a tree or an opening gift lid). |
+| `icon_hover` | Hover animation per icon name: `none`, `hop`, `wiggle`, `grow`, `spin`, `turn`, `swing`, `sparkle` or `shake`. Overrides built-in sidebar hover animations (like the spinning `disc-3`) or disables them with `none`, and animates icons inside hovered buttons elsewhere. |
 
 All files of one look together may have 32 MB.
 
@@ -115,7 +117,7 @@ A theme's look shows while that theme is picked. An extension's look shows while
 
 ### The style sheet
 
-Glyph's class names can change in any version. Use these hooks instead, which stay: `:root` (set variables here), `[data-skin]` (the main window) and `[data-part="…"]` with `titlebar`, `sidebar`, `page`, `side-panel`, `player-bar`, `settings`, `menu`, `dialog`, `toasts`, `tooltip`, `mini-player`, `tab-bar`, `mini-bar` or `now-playing`. Useful variables: `--font`, `--radius`, `--accent`, `--panel`, `--card`, `--border`, `--gap`. The full list is in [Looks](https://docs.glyph.my/plugins/looks).
+Glyph's class names can change in any version. Use these hooks instead, which stay: `:root` (set variables here), `[data-skin]` (the main window), `html[data-playing="true" | "false"]` (live playback state), `html[data-song-action="play" | "pause" | "next" | "prev" | "like" | "unlike" | "seek"]` (brief pulse on song actions) and `[data-part="…"]` with `titlebar`, `search-field`, `sidebar`, `page`, `side-panel`, `player-bar`, `settings`, `menu`, `dialog`, `toasts`, `tooltip`, `mini-player`, `tab-bar`, `mini-bar` or `now-playing`. Useful variables: `--font`, `--radius`, `--accent`, `--panel`, `--card`, `--border`, `--gap`. The full list is in [Looks](https://docs.glyph.my/plugins/looks).
 
 ```css
 :root { --border: rgba(255, 183, 208, .22); }

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100">
+  <defs>
+    <radialGradient id="mistL" cx="0%" cy="100%" r="92%">
+      <stop offset="0%" stop-color="#dceeff" stop-opacity=".30"/>
+      <stop offset="35%" stop-color="#b9dcff" stop-opacity=".13"/>
+      <stop offset="72%" stop-color="#9cc6f2" stop-opacity=".03"/>
+      <stop offset="100%" stop-color="#9cc6f2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="200" height="100" fill="url(#mistL)"/>
+  <g fill="none" stroke="#e4f2ff" stroke-linecap="round">
+    <path d="M0 98 L46 66 M14 88 L22 72 M26 80 L42 82 M34 74 L38 60" stroke-width=".9" opacity=".46"/>
+    <path d="M0 84 L32 46 M10 72 L6 56 M18 62 L32 60 M24 55 L22 42" stroke-width=".8" opacity=".40"/>
+    <path d="M0 96 L78 86 M22 93 L34 83 M44 90 L58 81 M58 88 L70 95" stroke-width=".85" opacity=".42"/>
+    <path d="M4 100 L18 32 M10 74 L2 64 M13 58 L22 50 M16 44 L9 36" stroke-width=".7" opacity=".32"/>
+    <path d="M14 100 L58 74 M30 90 L38 78 M42 83 L54 84" stroke-width=".65" opacity=".34"/>
+    <path d="M0 66 L18 42 M6 58 L16 56" stroke-width=".6" opacity=".26"/>
+    <path d="M36 100 L96 92 M54 97 L64 90 M74 95 L84 89" stroke-width=".6" opacity=".26"/>
+  </g>
+  <g fill="#f2f8ff">
+    <circle cx="12" cy="90" r="1.2" opacity=".62"/>
+    <circle cx="28" cy="76" r="1.0" opacity=".52"/>
+    <circle cx="42" cy="88" r="1.1" opacity=".48"/>
+    <circle cx="18" cy="54" r=".9" opacity=".44"/>
+    <circle cx="64" cy="92" r=".9" opacity=".40"/>
+    <circle cx="8" cy="70" r="1.0" opacity=".50"/>
+    <circle cx="52" cy="76" r=".8" opacity=".36"/>
+    <circle cx="86" cy="94" r=".8" opacity=".30"/>
+    <circle cx="24" cy="40" r=".7" opacity=".32"/>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="28" viewBox="0 0 600 28" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="snowBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f2f8ff" stop-opacity=".95"/>
+      <stop offset="65%" stop-color="#c9e2fb" stop-opacity=".92"/>
+      <stop offset="100%" stop-color="#96bce3" stop-opacity=".75"/>
+    </linearGradient>
+    <linearGradient id="snowFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".98"/>
+      <stop offset="52%" stop-color="#e3f1ff" stop-opacity=".96"/>
+      <stop offset="100%" stop-color="#adcceb" stop-opacity=".82"/>
+    </linearGradient>
+  </defs>
+  <!-- Back pillowy snowbank layer -->
+  <path fill="url(#snowBack)" d="M0,28 C6,14 22,5 48,7 C78,9 96,2 134,5 C170,8 194,13 230,8 C264,3 292,1 334,6 C374,11 402,3 446,5 C486,7 512,12 548,6 C572,2 590,11 600,28 Z"/>
+  <!-- Front sculpted drifts for 3D depth -->
+  <path fill="url(#snowFront)" d="M0,28 C12,17 34,11 66,13 C102,15 128,8 168,11 C208,14 236,18 278,13 C316,8 346,10 388,14 C428,18 458,9 502,12 C538,14 568,12 600,28 Z"/>
+  <!-- Soft bright powder highlights along the crests -->
+  <path fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round" d="M12,17 C28,7 46,6 68,8 M112,6 C130,3 152,6 172,9 M252,6 C284,2 312,3 340,7 M422,6 C452,4 476,6 498,9 M534,8 C554,4 574,6 588,16"/>
+</svg>

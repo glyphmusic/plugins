@@ -1,0 +1,476 @@
+/* Jolly: falling snow, snow-capped bars, icy frost corners, Santa hat, and fluent
+   playback-reactive motion, all configurable live via Settings > Plugins > Jolly. */
+
+:root {
+  --border: rgba(210, 234, 255, .16);
+  --border-strong: rgba(220, 240, 255, .24);
+  --hover: rgba(232, 67, 85, .10);
+  --active: rgba(232, 67, 85, .18);
+  --jolly-snow-k: calc(var(--opt-jolly-snow-amount, 60) / 100);
+  --jolly-gust-x: 24px;
+  --jolly-gust-cap: 7px;
+  --jolly-gust-skew: 11deg;
+}
+
+html[data-opt-jolly-gust-strength="off"] {
+  --jolly-gust-x: 0px;
+  --jolly-gust-cap: 0px;
+  --jolly-gust-skew: 0deg;
+}
+
+html[data-opt-jolly-gust-strength="soft"] {
+  --jolly-gust-x: 12px;
+  --jolly-gust-cap: 3.5px;
+  --jolly-gust-skew: 5deg;
+}
+
+html[data-opt-jolly-gust-strength="strong"] {
+  --jolly-gust-x: 42px;
+  --jolly-gust-cap: 12px;
+  --jolly-gust-skew: 18deg;
+}
+
+@keyframes jolly-snow-far {
+  0% { background-position: 0 0; }
+  33% { background-position: 26px 148px; }
+  66% { background-position: -14px 296px; }
+  100% { background-position: 0 443px; }
+}
+
+@keyframes jolly-snow-near {
+  0% { background-position: 0 0; }
+  28% { background-position: -32px 146px; }
+  62% { background-position: 22px 324px; }
+  100% { background-position: 0 521px; }
+}
+
+/* Gentle two-layer falling snow: continuous animation (never restarted on actions),
+   smoothly swaying via CSS transform transitions for zero phase jumps. */
+[data-skin]::before,
+[data-skin]::after {
+  content: "";
+  position: fixed;
+  inset: -60px;
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform, opacity;
+  transition:
+    transform .72s cubic-bezier(.22, 1, .36, 1),
+    opacity .85s cubic-bezier(.22, 1, .36, 1);
+}
+
+[data-skin]::before {
+  background-image: url("assets/snow-far.svg");
+  background-size: 443px 443px;
+  background-repeat: repeat;
+  opacity: calc(.85 * var(--jolly-snow-k));
+  animation: jolly-snow-far 31s linear infinite;
+}
+
+[data-skin]::after {
+  background-image: url("assets/snow-near.svg");
+  background-size: 521px 521px;
+  background-repeat: repeat;
+  opacity: calc(.72 * var(--jolly-snow-k));
+  animation: jolly-snow-near 19s linear infinite;
+}
+
+/* Playback state: softly dims snow when paused without restarting the animation phase */
+html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-skin]::before {
+  opacity: calc(.42 * var(--jolly-snow-k));
+}
+
+html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-skin]::after {
+  opacity: calc(.30 * var(--jolly-snow-k));
+}
+
+/* Fluent wind gusts on next / prev (pure transform transition, zero jump!) */
+html[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-skin]::after {
+  transform: translateX(calc(var(--jolly-gust-x) * -1)) skewX(-4deg);
+}
+
+html[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-skin]::before {
+  transform: translateX(calc(var(--jolly-gust-x) * -0.4));
+}
+
+html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-skin]::after {
+  transform: translateX(var(--jolly-gust-x)) skewX(4deg);
+}
+
+html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-skin]::before {
+  transform: translateX(calc(var(--jolly-gust-x) * 0.4));
+}
+
+/* Santa hat perched on the Glyph logo in the top-left titlebar */
+[data-part="titlebar"]::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 2px;
+  width: 24px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 6;
+  background: url("assets/santa-hat.svg") center / contain no-repeat;
+  transform: rotate(-16deg);
+  transform-origin: 40% 80%;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .45));
+  transition:
+    transform .48s cubic-bezier(.22, 1.45, .36, 1),
+    filter .38s ease,
+    opacity .25s ease;
+}
+
+html[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="titlebar"]::before,
+html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="titlebar"]::before {
+  transform: rotate(-23deg) translateY(-2.5px) scale(1.09);
+  filter: drop-shadow(0 3px 8px rgba(232, 67, 85, .45));
+}
+
+html[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="titlebar"]::before {
+  transform: rotate(-26deg) translateX(-2px);
+}
+
+html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="titlebar"]::before {
+  transform: rotate(-8deg) translateX(2px);
+}
+
+/* Player bar: snowdrift resting flush on top and crystalline frost inside corners */
+[data-part="player-bar"] {
+  border: 1px solid rgba(210, 234, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(232, 244, 255, .22), 0 8px 28px rgba(0, 0, 0, .35);
+  transition: border-color .45s cubic-bezier(.22, 1, .36, 1), box-shadow .45s cubic-bezier(.22, 1, .36, 1);
+}
+
+[data-part="player-bar"]::before,
+[data-part="mini-player"]::before,
+[data-part="mini-bar"]::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: -15px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 3;
+  transform-origin: center bottom;
+  transform: scaleY(var(--snow-level, 1));
+  background: url("assets/snow-cap.svg") center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 5px rgba(190, 224, 255, .36));
+  transition:
+    transform .45s cubic-bezier(.22, 1.32, .36, 1),
+    filter .45s cubic-bezier(.22, 1, .36, 1),
+    opacity .3s ease;
+}
+
+[data-part="player-bar"]::after,
+[data-part="mini-player"]::after,
+[data-part="mini-bar"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background-image: url("assets/frost-left.svg"), url("assets/frost-right.svg");
+  background-position: left bottom, right top;
+  background-size: 165px 82px, 195px 96px;
+  background-repeat: no-repeat;
+  opacity: .90;
+  transition: opacity .55s ease, filter .5s ease;
+}
+
+/* Fluent bar & snow-cap reactions to song actions */
+html[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
+html[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
+html[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before,
+html[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="search-field"]::before {
+  transform: translateY(-2px) scaleY(calc(var(--snow-level, 1) * 1.18));
+  filter: drop-shadow(0 0 10px rgba(220, 242, 255, .72));
+}
+
+html[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
+html[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
+html[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before,
+html[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="search-field"]::before {
+  transform: translateX(calc(var(--jolly-gust-cap) * -1)) skewX(calc(var(--jolly-gust-skew) * -1)) scaleY(calc(var(--snow-level, 1) * 1.08));
+  filter: drop-shadow(-3px 0 8px rgba(210, 238, 255, .62));
+}
+
+html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
+html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
+html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before,
+html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="search-field"]::before {
+  transform: translateX(var(--jolly-gust-cap)) skewX(var(--jolly-gust-skew)) scaleY(calc(var(--snow-level, 1) * 1.08));
+  filter: drop-shadow(3px 0 8px rgba(210, 238, 255, .62));
+}
+
+html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
+html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
+html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before {
+  transform: translateY(-2.5px) scaleY(calc(var(--snow-level, 1) * 1.16));
+  filter: drop-shadow(0 0 12px rgba(232, 67, 85, .78));
+}
+
+html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"],
+html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"],
+html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"] {
+  border-color: rgba(232, 67, 85, .62);
+  box-shadow: inset 0 1px 0 rgba(255, 198, 206, .36), 0 0 26px rgba(232, 67, 85, .26);
+}
+
+html[data-song-action="pause"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::after,
+html[data-song-action="pause"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::after,
+html[data-song-action="pause"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::after,
+html[data-song-action="seek"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::after {
+  opacity: 1;
+  filter: brightness(1.36);
+}
+
+html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::after,
+html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::after,
+html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::after {
+  opacity: 1;
+}
+
+/* Search bar: delicate snow rim and frosted corners, matching the winter shell */
+[data-part="search-field"] {
+  border: 1px solid rgba(210, 234, 255, .18);
+  box-shadow: inset 0 1px 0 rgba(232, 244, 255, .20);
+}
+
+[data-part="search-field"]::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: -11px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 3;
+  transform-origin: center bottom;
+  transform: scaleY(var(--snow-level, 1));
+  background: url("assets/snow-cap.svg") center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 4px rgba(190, 224, 255, .34));
+  transition:
+    transform .26s cubic-bezier(.22, 1.35, .36, 1),
+    filter .4s cubic-bezier(.22, 1, .36, 1),
+    opacity .3s ease;
+}
+
+[data-part="search-field"][data-typing="true"]::before {
+  transform: scaleY(calc(var(--snow-level, 1) * 0.92)) translateY(1px);
+  filter: drop-shadow(0 0 6px rgba(225, 242, 255, .55));
+}
+
+[data-part="search-field"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background-image: url("assets/frost-left.svg"), url("assets/frost-right.svg");
+  background-position: left bottom, right top;
+  background-size: 72px 36px, 84px 40px;
+  background-repeat: no-repeat;
+  opacity: .88;
+  transition: opacity .3s ease;
+}
+
+/* Menus: crisp frost edge. Dialogs get only the snow cap above, no outline */
+[data-part="menu"] {
+  border: 1px solid var(--border-strong);
+}
+
+[data-part="dialog"]::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: -13px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 3;
+  background: url("assets/snow-cap.svg") center bottom / 100% 100% no-repeat;
+}
+
+[data-part="menu"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background-image: url("assets/frost-right.svg");
+  background-position: right top;
+  background-size: 150px 75px;
+  background-repeat: no-repeat;
+  opacity: .72;
+}
+
+/* Mobile full player: snow falling inside the sheet (it sits above the global
+   snow layer, so it needs its own), frost in the sheet corners, and a snowdrift
+   resting on top of the cover art. The drift loses snow on playback actions via
+   --snow-level, like the player bar caps. */
+[data-part="now-playing"]::before {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  pointer-events: none;
+  z-index: 3;
+  background-image: url("assets/snow-near.svg");
+  background-size: 521px 521px;
+  background-repeat: repeat;
+  opacity: calc(.6 * var(--jolly-snow-k));
+  animation: jolly-snow-near 19s linear infinite;
+  transition:
+    transform .72s cubic-bezier(.22, 1, .36, 1),
+    opacity .85s cubic-bezier(.22, 1, .36, 1);
+  will-change: transform, opacity;
+}
+
+[data-part="now-playing"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  background-image: url("assets/frost-left.svg"), url("assets/frost-right.svg");
+  background-position: left bottom, right top;
+  background-size: 130px 65px, 150px 75px;
+  background-repeat: no-repeat;
+  opacity: .5;
+}
+
+html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-part="now-playing"]::before {
+  opacity: calc(.3 * var(--jolly-snow-k));
+}
+
+html[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="now-playing"]::before {
+  transform: translateX(calc(var(--jolly-gust-x) * -1)) skewX(-4deg);
+}
+
+html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="now-playing"]::before {
+  transform: translateX(var(--jolly-gust-x)) skewX(4deg);
+}
+
+[data-part="now-playing"] .car::before,
+[data-part="now-playing"] .bleed-hero::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  transform-origin: center bottom;
+  transform: scaleY(var(--snow-level, 1));
+  background: url("assets/snow-cap.svg") center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 5px rgba(190, 224, 255, .36));
+  transition:
+    transform .45s cubic-bezier(.22, 1.32, .36, 1),
+    filter .45s cubic-bezier(.22, 1, .36, 1),
+    opacity .3s ease;
+}
+
+[data-part="now-playing"] .car::before {
+  left: 10px;
+  right: 10px;
+  top: -12px;
+  height: 16px;
+}
+
+/* Low screens clip the cover carousel, so the drift sits inside its top edge */
+[data-part="now-playing"] .hero.low .car::before {
+  left: 8px;
+  right: 8px;
+  top: 0;
+  height: 16px;
+}
+
+[data-part="now-playing"] .bleed-hero::before {
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 18px;
+}
+
+/* Desktop Now Playing: the same snowdrift on the cover art */
+[data-part="now-playing-cover"] {
+  position: relative;
+}
+
+[data-part="now-playing-cover"]::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: -18px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 2;
+  transform-origin: center bottom;
+  transform: scaleY(var(--snow-level, 1));
+  background: url("assets/snow-cap.svg") center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 5px rgba(190, 224, 255, .36));
+  transition:
+    transform .45s cubic-bezier(.22, 1.32, .36, 1),
+    filter .45s cubic-bezier(.22, 1, .36, 1),
+    opacity .3s ease;
+}
+
+/* Live settings toggles from Settings > Plugins > Jolly */
+html[data-opt-jolly-snow="false"] [data-skin]::before,
+html[data-opt-jolly-snow="false"] [data-skin]::after,
+html[data-opt-jolly-snow="false"] [data-part="now-playing"]::before {
+  opacity: 0;
+  animation: none;
+}
+
+html[data-opt-jolly-snow-caps="false"] [data-part="player-bar"]::before,
+html[data-opt-jolly-snow-caps="false"] [data-part="mini-player"]::before,
+html[data-opt-jolly-snow-caps="false"] [data-part="mini-bar"]::before,
+html[data-opt-jolly-snow-caps="false"] [data-part="search-field"]::before,
+html[data-opt-jolly-snow-caps="false"] [data-part="dialog"]::before,
+html[data-opt-jolly-snow-caps="false"] [data-part="now-playing"] .car::before,
+html[data-opt-jolly-snow-caps="false"] [data-part="now-playing"] .bleed-hero::before,
+html[data-opt-jolly-snow-caps="false"] [data-part="now-playing-cover"]::before {
+  display: none;
+}
+
+html[data-opt-jolly-frost="false"] [data-part="player-bar"]::after,
+html[data-opt-jolly-frost="false"] [data-part="mini-player"]::after,
+html[data-opt-jolly-frost="false"] [data-part="mini-bar"]::after,
+html[data-opt-jolly-frost="false"] [data-part="search-field"]::after,
+html[data-opt-jolly-frost="false"] [data-part="dialog"]::after,
+html[data-opt-jolly-frost="false"] [data-part="menu"]::after,
+html[data-opt-jolly-frost="false"] [data-part="now-playing"]::after {
+  display: none;
+}
+
+html[data-opt-jolly-santa-hat="false"] [data-part="titlebar"]::before {
+  display: none;
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin]::before,
+  [data-skin]::after,
+  [data-part="player-bar"],
+  [data-part="player-bar"]::before,
+  [data-part="player-bar"]::after,
+  [data-part="mini-player"],
+  [data-part="mini-player"]::before,
+  [data-part="mini-player"]::after,
+  [data-part="mini-bar"],
+  [data-part="mini-bar"]::before,
+  [data-part="mini-bar"]::after,
+  [data-part="search-field"]::before,
+  [data-part="titlebar"]::before,
+  [data-part="now-playing"]::before,
+  [data-part="now-playing"] .car::before,
+  [data-part="now-playing"] .bleed-hero::before,
+  [data-part="now-playing-cover"]::before {
+    animation: none;
+    transition: none;
+  }
+}

@@ -103,6 +103,8 @@ export const MAX_LOOK_ASSETS = 40;
 export const MAX_LOOK_ASSET = 2 * 1024 * 1024;
 /** Icons a look may replace, and the size of each .svg. */
 export const MAX_LOOK_ICONS = 400;
+/** Allowed hover animations for `look.icon_hover`. */
+export const ICON_HOVERS = ['none', 'hop', 'wiggle', 'grow', 'spin', 'turn', 'swing', 'sparkle', 'shake', 'lid', 'glow', 'ring', 'scan', 'gears'];
 export const MAX_ICON = 32 * 1024;
 /** All files of one look together. */
 export const MAX_LOOK_TOTAL = 32 * 1024 * 1024;
@@ -273,10 +275,10 @@ function validateTheme(t) {
 function validateLook(l) {
   if (!isObj(l)) return ['"look" must be an object'];
   const err = [];
-  const bgs = l.backgrounds ?? [], assets = l.assets ?? [], icons = l.icons ?? {};
+  const bgs = l.backgrounds ?? [], assets = l.assets ?? [], icons = l.icons ?? {}, iconsHover = l.icons_hover ?? {}, iconHover = l.icon_hover ?? {};
   if (l.font === undefined && l.mono === undefined && l.app_icon === undefined && l.home === undefined && l.sidebar === undefined && l.tabs === undefined && l.sidebar_position === undefined && l.splash === undefined && l.radius === undefined && l.spacing === undefined && l.spacings === undefined && l.css === undefined && !(Array.isArray(bgs) && bgs.length)
-    && !(Array.isArray(assets) && assets.length) && !(isObj(icons) && Object.keys(icons).length)) {
-    err.push('look: needs a font, mono, app_icon, radius, spacing, spacings, backgrounds, css, assets, icons, home, sidebar, tabs, sidebar_position or splash');
+    && !(Array.isArray(assets) && assets.length) && !(isObj(icons) && Object.keys(icons).length) && !(isObj(iconsHover) && Object.keys(iconsHover).length) && !(isObj(iconHover) && Object.keys(iconHover).length)) {
+    err.push('look: needs a font, mono, app_icon, radius, spacing, spacings, backgrounds, css, assets, icons, icons_hover, icon_hover, home, sidebar, tabs, sidebar_position or splash');
   }
   const [lo, hi] = SPACING_RANGE;
   const okSpace = v => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
@@ -334,6 +336,16 @@ function validateLook(l) {
     if (!/^[a-z0-9-]{1,40}$/.test(name)) err.push(`look.icons: "${name}" is not an icon name (a-z, 0-9 and -)`);
     if (typeof file !== 'string' || !file || !validPath(file) || ext(file) !== 'svg') err.push(`look.icons.${name} must be the path of a .svg file in the repo`);
   }
+  if (!isObj(iconsHover) || Object.keys(iconsHover).length > MAX_LOOK_ICONS) err.push(`look.icons_hover takes up to ${MAX_LOOK_ICONS} icons`);
+  else for (const [name, file] of Object.entries(iconsHover)) {
+    if (!/^[a-z0-9-]{1,40}$/.test(name)) err.push(`look.icons_hover: "${name}" is not an icon name (a-z, 0-9 and -)`);
+    if (typeof file !== 'string' || !file || !validPath(file) || ext(file) !== 'svg') err.push(`look.icons_hover.${name} must be the path of a .svg file in the repo`);
+  }
+  if (!isObj(iconHover) || Object.keys(iconHover).length > MAX_LOOK_ICONS) err.push(`look.icon_hover takes up to ${MAX_LOOK_ICONS} icons`);
+  else for (const [name, motion] of Object.entries(iconHover)) {
+    if (!/^[a-z0-9-]{1,40}$/.test(name)) err.push(`look.icon_hover: "${name}" is not an icon name (a-z, 0-9 and -)`);
+    if (typeof motion !== 'string' || !ICON_HOVERS.includes(motion)) err.push(`look.icon_hover.${name} must be one of: ${ICON_HOVERS.join(', ')}`);
+  }
   const fonts = [...new Set([l.font, l.mono].filter(isFontFile))];
   const jobs = [...(typeof l.css === 'string' ? [l.css] : []), ...(Array.isArray(bgs) ? bgs : []), ...(Array.isArray(assets) ? assets : []),
     ...fonts, ...(typeof l.app_icon === 'string' ? [l.app_icon] : [])];
@@ -346,7 +358,7 @@ export function lookFiles(m) {
   const l = m?.look;
   if (!isObj(l)) return [];
   const all = [...(typeof l.css === 'string' ? [l.css] : []), ...(Array.isArray(l.backgrounds) ? l.backgrounds : []),
-    ...(Array.isArray(l.assets) ? l.assets : []), ...(isObj(l.icons) ? Object.values(l.icons) : []),
+    ...(Array.isArray(l.assets) ? l.assets : []), ...(isObj(l.icons) ? Object.values(l.icons) : []), ...(isObj(l.icons_hover) ? Object.values(l.icons_hover) : []),
     ...[l.font, l.mono].filter(isFontFile), ...(typeof l.app_icon === 'string' ? [l.app_icon] : [])];
   return [...new Set(all.filter(f => typeof f === 'string'))].sort();
 }
@@ -357,7 +369,7 @@ export function lookMaxSize(l, name) {
   if (l?.css === name) max = Math.max(max, MAX_CSS);
   if ((l?.backgrounds ?? []).includes(name)) max = Math.max(max, MAX_LOOK_PICTURE);
   if ((l?.assets ?? []).includes(name)) max = Math.max(max, MAX_LOOK_ASSET);
-  if (Object.values(l?.icons ?? {}).includes(name)) max = Math.max(max, MAX_ICON);
+  if (Object.values(l?.icons ?? {}).includes(name) || Object.values(l?.icons_hover ?? {}).includes(name)) max = Math.max(max, MAX_ICON);
   if ([l?.font, l?.mono].filter(isFontFile).includes(name)) max = Math.max(max, MAX_LOOK_ASSET);
   if (l?.app_icon === name) max = Math.max(max, MAX_APP_ICON);
   return max;
@@ -462,8 +474,8 @@ function validateExtension(m) {
   }
   if (m.main !== undefined) {
     if (typeof m.main !== 'string' || !m.main || !validPath(m.main) || !(m.main.endsWith('.wasm') || m.main.endsWith('.js'))) err.push('main must be the path of a .wasm or .js file in the repo');
-  } else if (settings.length || menus.length || commands.length || m.page !== undefined || perms.length || (Array.isArray(m.slots) && m.slots.length)) {
-    err.push('settings, menus, commands, a page, slots and permissions need code ("main")');
+  } else if ((settings.length && m.look === undefined) || menus.length || commands.length || m.page !== undefined || perms.length || (Array.isArray(m.slots) && m.slots.length)) {
+    err.push('menus, commands, a page, slots and permissions need code ("main"); settings need code or a "look"');
   }
   if (!Array.isArray(perms) || perms.some(p => !PERMISSIONS.includes(p))) err.push(`permissions are a list of: ${PERMISSIONS.join(', ')}`);
   if (!Array.isArray(network) || network.length > 20 || network.some(h => !validHost(h))) err.push('network takes up to 20 host names like api.example.com or *.example.com');

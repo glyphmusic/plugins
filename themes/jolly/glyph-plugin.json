@@ -1,0 +1,203 @@
+{
+  "$schema": "../../schema/glyph-plugin.schema.json",
+  "schema": 3,
+  "id": "jolly",
+  "name": "Jolly",
+  "version": "1.1.0",
+  "author": "glyphmusic",
+  "description": "Festive winter crimson on pine night, with falling snow, frosted glass corners, snow-capped bars, animated Christmas icons, Santa hat, app icon and settings.",
+  "license": "MIT",
+  "min_app": "0.16.0",
+  "changes": "Added Jolly settings for playback motion, wind gusts, snowfall intensity, snow caps, frost and Santa hat, plus smoother icon animations.",
+  "kind": "plugin",
+  "theme": {
+    "accent": "#e84355",
+    "glow": ["#071b14", "#7a1422", "#f2c572"],
+    "base": "#040608"
+  },
+  "settings": [
+    {
+      "id": "motion",
+      "title": {
+        "en": "Playback motion",
+        "de": "Playback-Bewegung"
+      },
+      "items": [
+        {
+          "id": "playback_motion",
+          "type": "toggle",
+          "label": {
+            "en": "React to playback and song actions",
+            "de": "Auf Playback und Song-Aktionen reagieren"
+          },
+          "desc": {
+            "en": "Snow, snow caps, frost and the Santa hat react smoothly to play, pause, skip and like.",
+            "de": "Schnee, Schneekanten, Frost und die Weihnachtsmütze reagieren flüssig auf Play, Pause, Skip und Like."
+          },
+          "default": true
+        },
+        {
+          "id": "gust_strength",
+          "type": "select",
+          "label": {
+            "en": "Skip wind gusts",
+            "de": "Windböen beim Skippen"
+          },
+          "desc": {
+            "en": "How strongly snow and snowdrifts sway when switching tracks.",
+            "de": "Wie stark Schnee und Schneekanten beim Songwechsel verwehen."
+          },
+          "default": "normal",
+          "options": [
+            { "value": "off", "label": { "en": "Off", "de": "Aus" } },
+            { "value": "soft", "label": { "en": "Soft", "de": "Sanft" } },
+            { "value": "normal", "label": { "en": "Normal", "de": "Normal" } },
+            { "value": "strong", "label": { "en": "Strong", "de": "Kräftig" } }
+          ]
+        },
+        {
+          "id": "finish_icon_anims",
+          "type": "toggle",
+          "label": {
+            "en": "Finish icon animations after hover",
+            "de": "Icon-Animationen zu Ende spielen"
+          },
+          "desc": {
+            "en": "Icons complete their motion smoothly even if the pointer leaves early.",
+            "de": "Icons spielen ihre Bewegung sauber zu Ende, auch wenn der Mauszeiger sie vorher verlässt."
+          },
+          "default": true
+        }
+      ]
+    },
+    {
+      "id": "winter",
+      "title": {
+        "en": "Winter effects",
+        "de": "Winter-Effekte"
+      },
+      "items": [
+        {
+          "id": "snow",
+          "type": "toggle",
+          "label": {
+            "en": "Falling snow",
+            "de": "Fallender Schnee"
+          },
+          "default": true
+        },
+        {
+          "id": "snow_amount",
+          "type": "slider",
+          "label": {
+            "en": "Snow intensity",
+            "de": "Schnee-Intensität"
+          },
+          "min": 20,
+          "max": 100,
+          "step": 10,
+          "unit": "%",
+          "default": 60
+        },
+        {
+          "id": "snow_caps",
+          "type": "toggle",
+          "label": {
+            "en": "Snow on bars and dialogs",
+            "de": "Schnee auf Leisten und Dialogen"
+          },
+          "default": true
+        },
+        {
+          "id": "frost",
+          "type": "toggle",
+          "label": {
+            "en": "Frosted glass corners",
+            "de": "Eiskristalle in den Ecken"
+          },
+          "default": true
+        },
+        {
+          "id": "santa_hat",
+          "type": "toggle",
+          "label": {
+            "en": "Santa hat on logo",
+            "de": "Weihnachtsmütze auf dem Logo"
+          },
+          "default": true
+        }
+      ]
+    }
+  ],
+  "look": {
+    "radius": 1.2,
+    "css": "look.css",
+    "assets": [
+      "assets/snow-far.svg",
+      "assets/snow-near.svg",
+      "assets/snow-cap.svg",
+      "assets/frost-left.svg",
+      "assets/frost-right.svg",
+      "assets/santa-hat.svg"
+    ],
+    "icons": {
+      "heart": "icons/heart.svg",
+      "heart-fill": "icons/heart-fill.svg",
+      "house": "icons/house.svg",
+      "search": "icons/search.svg",
+      "library": "icons/library.svg",
+      "disc-3": "icons/disc-3.svg",
+      "bell": "icons/bell.svg",
+      "settings": "icons/settings.svg",
+      "puzzle": "icons/puzzle.svg"
+    },
+    "icons_hover": {
+      "house": "icons/house-hover.svg",
+      "search": "icons/search-hover.svg",
+      "library": "icons/library-hover.svg",
+      "bell": "icons/bell-hover.svg",
+      "settings": "icons/settings-hover.svg",
+      "puzzle": "icons/puzzle-hover.svg"
+    },
+    "icon_hover": {
+      "house": "glow",
+      "search": "scan",
+      "library": "lid",
+      "disc-3": "spin",
+      "puzzle": "glow",
+      "bell": "ring",
+      "heart": "swing",
+      "heart-fill": "swing",
+      "settings": "gears"
+    },
+    "app_icon": "app-icon.png",
+    "splash": {
+      "art": [
+        "    .        *        .    ",
+        "            /@\\            ",
+        "   .       /###\\      .    ",
+        "          /#o###\\          ",
+        "         /###o###\\   *     ",
+        "    *   /##o###o##\\        ",
+        "       /#####o#####\\   .   ",
+        "  .   /#o###o###o###\\      ",
+        "     /###############\\     ",
+        "            |||            ",
+        "       .    |||    .       "
+      ],
+      "tint": [
+        "    w        p        w    ",
+        "            wpw            ",
+        "   w       wwwww      w    ",
+        "          wwpwwww          ",
+        "         wwwwpwwww   w     ",
+        "    w   wwwpwwwpwww        ",
+        "       wwwwwwpwwwwww   w   ",
+        "  w   wwpwwwpwwwpwwww      ",
+        "     wwwwwwwwwwwwwwwww     ",
+        "            www            ",
+        "       w    www    w       "
+      ]
+    }
+  }
+}

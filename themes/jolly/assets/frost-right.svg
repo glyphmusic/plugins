@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="110" viewBox="0 0 220 110">
+  <defs>
+    <radialGradient id="mistR" cx="100%" cy="0%" r="92%">
+      <stop offset="0%" stop-color="#e3f2ff" stop-opacity=".36"/>
+      <stop offset="32%" stop-color="#bcdfff" stop-opacity=".16"/>
+      <stop offset="68%" stop-color="#9dc7f5" stop-opacity=".04"/>
+      <stop offset="100%" stop-color="#9dc7f5" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="220" height="110" fill="url(#mistR)"/>
+  <g fill="none" stroke="#e8f5ff" stroke-linecap="round">
+    <path d="M220 4 L156 44 M202 15 L192 2 M186 25 L168 20 M172 34 L166 50" stroke-width="1" opacity=".54"/>
+    <path d="M220 18 L178 70 M208 33 L192 32 M198 46 L204 62 M188 58 L174 58" stroke-width=".9" opacity=".48"/>
+    <path d="M220 6 L124 18 M194 9 L180 20 M166 13 L152 23 M144 16 L132 8" stroke-width=".85" opacity=".45"/>
+    <path d="M214 0 L198 84 M208 26 L218 38 M204 46 L192 56 M201 64 L210 74" stroke-width=".75" opacity=".38"/>
+    <path d="M204 0 L146 34 M186 10 L176 24 M170 20 L156 18" stroke-width=".7" opacity=".38"/>
+    <path d="M220 42 L192 78 M210 54 L196 58" stroke-width=".65" opacity=".32"/>
+    <path d="M180 0 L108 10 M158 3 L146 11 M134 6 L122 13" stroke-width=".6" opacity=".28"/>
+    <path d="M220 64 L204 94 M214 76 L204 78" stroke-width=".6" opacity=".26"/>
+  </g>
+  <g fill="#f5faff">
+    <circle cx="206" cy="12" r="1.3" opacity=".70"/>
+    <circle cx="188" cy="28" r="1.1" opacity=".58"/>
+    <circle cx="170" cy="16" r="1.2" opacity=".54"/>
+    <circle cx="198" cy="52" r="1.0" opacity=".50"/>
+    <circle cx="152" cy="24" r=".95" opacity=".44"/>
+    <circle cx="212" cy="36" r="1.1" opacity=".58"/>
+    <circle cx="164" cy="42" r=".9" opacity=".42"/>
+    <circle cx="132" cy="14" r=".85" opacity=".36"/>
+    <circle cx="184" cy="68" r=".85" opacity=".36"/>
+    <circle cx="206" cy="78" r=".8" opacity=".32"/>
+    <circle cx="144" cy="36" r=".75" opacity=".30"/>
+  </g>
+</svg>

@@ -439,6 +439,30 @@
             "pattern": "^[A-Za-z0-9_./-]+\\.svg$"
           },
           "description": "Glyph icons to replace: icon name -> .svg file (at most 32 KB), drawn in the text colour."
+        },
+        "icons_hover": {
+          "type": "object",
+          "maxProperties": 400,
+          "propertyNames": {
+            "pattern": "^[a-z0-9-]{1,40}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_./-]+\\.svg$"
+          },
+          "description": "Optional hover-state SVG per icon name, shown when hovering its button."
+        },
+        "icon_hover": {
+          "type": "object",
+          "maxProperties": 400,
+          "propertyNames": {
+            "pattern": "^[a-z0-9-]{1,40}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "enum": ["none", "hop", "wiggle", "grow", "spin", "turn", "swing", "sparkle", "shake", "lid", "glow", "ring", "scan", "gears"]
+          },
+          "description": "Hover animation per icon name. Overrides built-in sidebar icon animations or disables them with \"none\"."
         }
       },
       "additionalProperties": false
