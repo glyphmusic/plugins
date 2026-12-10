@@ -7,7 +7,7 @@
   "author": "glyphmusic",
   "description": "A button in the player bar that saves the playing song for offline listening. Example of a slot.",
   "license": "MIT",
-  "min_app": "0.16.1",
+  "min_app": "0.16.2",
   "kind": "plugin",
   "main": "main.js",
   "permissions": ["playback", "downloads"],

@@ -128,7 +128,7 @@ export const LOOK_SINCE = [
   ['look.home, look.sidebar and look.tabs', '0.13.6', l => ['home', 'sidebar', 'tabs'].some(k => l[k] !== undefined)],
   ['look.sidebar_position', '0.13.6', l => l.sidebar_position !== undefined],
   ['look.splash', '0.13.6', l => l.splash !== undefined],
-  ['look.spacing and look.spacings', '0.15.5', l => l.spacing !== undefined || l.spacings !== undefined],
+  ['look.spacing and look.spacings', '0.16.0', l => l.spacing !== undefined || l.spacings !== undefined],
 ];
 /** Extension parts and the first Glyph that knows them (min_app, like LOOK_SINCE). */
 export const EXTENSION_SINCE = [
@@ -136,12 +136,12 @@ export const EXTENSION_SINCE = [
   ['commands', '0.15.4', m => Array.isArray(m.commands) && m.commands.length > 0],
   ['page', '0.15.4', m => m.page !== undefined],
   ['playlist, artist and album menus', '0.15.4', m => Array.isArray(m.menus) && m.menus.some(e => (e?.menu ?? 'song') !== 'song')],
-  ['the songs permission', '0.15.5', m => Array.isArray(m.permissions) && m.permissions.includes('songs')],
-  ['page.topbar and page.icon', '0.15.5', m => isObj(m.page) && (m.page.topbar !== undefined || m.page.icon !== undefined)],
-  ['the kinds "plugin" and "bundle"', '0.15.5', m => m.kind === 'plugin' || m.kind === 'bundle'],
-  ['icon', '0.15.5', m => m.icon !== undefined],
-  ['slots', '0.16.1', m => Array.isArray(m.slots) && m.slots.length > 0],
-  ['the downloads permission', '0.16.1', m => Array.isArray(m.permissions) && m.permissions.includes('downloads')],
+  ['the songs permission', '0.16.0', m => Array.isArray(m.permissions) && m.permissions.includes('songs')],
+  ['page.topbar and page.icon', '0.16.0', m => isObj(m.page) && (m.page.topbar !== undefined || m.page.icon !== undefined)],
+  ['the kinds "plugin" and "bundle"', '0.16.0', m => m.kind === 'plugin' || m.kind === 'bundle'],
+  ['icon', '0.16.0', m => m.icon !== undefined],
+  ['slots', '0.16.2', m => Array.isArray(m.slots) && m.slots.length > 0],
+  ['the downloads permission', '0.16.2', m => Array.isArray(m.permissions) && m.permissions.includes('downloads')],
 ];
 
 /** `a` is an older version than `b` (both like 1.2.3). */

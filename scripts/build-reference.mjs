@@ -108,7 +108,7 @@ const manifest = read(core, 'plugins/manifest.rs');
 const list = (name) => [...(new RegExp(`pub const ${name}: &\\[&str\\] = &\\[([\\s\\S]*?)\\];`).exec(manifest)?.[1] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const lists = [
   ['permission', 'PERMISSIONS', 'a permission (manifest "permissions")'],
-  ['spacing part', 'SPACING_PARTS', 'look.spacings key: space of this part, 0.5 tight to 2 airy (look.spacing for all). Needs min_app 0.15.5'],
+  ['spacing part', 'SPACING_PARTS', 'look.spacings key: space of this part, 0.5 tight to 2 airy (look.spacing for all). Needs min_app 0.16.0'],
   ['corner part', 'RADIUS_PARTS', 'look.radii key: corners of this part, 0 square to 2 round (look.radius for all). Needs min_app 0.14.0'],
   ['home part', 'HOME_PARTS', 'look.home: order or hide this part of the home page'],
   ['sidebar part', 'SIDEBAR_PARTS', 'look.sidebar: order or hide this sidebar entry'],

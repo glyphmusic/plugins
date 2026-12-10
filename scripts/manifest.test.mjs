@@ -193,7 +193,7 @@ test('scripts, commands, more menus and an own page', () => {
 });
 
 test('schema 3: plugins, bundles, icons, spacing, a title bar page and the songs permission', () => {
-  const plugin = {schema: 3, id: 'saved', name: 'Saved', version: '1.0.0', min_app: '0.15.5', kind: 'plugin', main: 'main.js',
+  const plugin = {schema: 3, id: 'saved', name: 'Saved', version: '1.0.0', min_app: '0.16.0', kind: 'plugin', main: 'main.js',
     permissions: ['songs'], icon: 'icon.png', theme: {accent: '#ff8a3d'}, look: {spacing: 0.8, spacings: {rows: 0.6}}, page: {title: 'Saved', topbar: true, icon: 'radio'}};
   assert.deepEqual(validate(plugin), []);
   assert.ok(validate({...plugin, schema: 2}).some(e => e.includes('needs "schema": 3')));
@@ -202,7 +202,7 @@ test('schema 3: plugins, bundles, icons, spacing, a title bar page and the songs
   assert.ok(validate({...plugin, look: {spacings: {moon: 1}}}).length);
   assert.ok(validate({...plugin, icon: 'icon.gif'}).length);
   assert.ok(validate({...plugin, page: {title: 'X', topbar: 'yes'}}).length);
-  const bundle = {schema: 3, id: 'pack', name: 'Pack', version: '1.0.0', min_app: '0.15.5', kind: 'bundle', bundle: [{id: 'sakura'}, {id: 'glyph-rules', repo: 'glyphmusic/plugins'}]};
+  const bundle = {schema: 3, id: 'pack', name: 'Pack', version: '1.0.0', min_app: '0.16.0', kind: 'bundle', bundle: [{id: 'sakura'}, {id: 'glyph-rules', repo: 'glyphmusic/plugins'}]};
   assert.deepEqual(validate(bundle), []);
   assert.ok(validate({...bundle, bundle: []}).length);
   assert.ok(validate({...bundle, bundle: [{id: 'sakura'}, {id: 'sakura'}]}).length);
@@ -215,12 +215,12 @@ test('schema 3: plugins, bundles, icons, spacing, a title bar page and the songs
 
 test('slots: own HTML in fixed places, and the downloads permission', async () => {
   const {checkSlotHtml, SLOT_PLACES, MAX_SLOTS} = await import('./manifest.mjs');
-  const plugin = {schema: 3, id: 'saver', name: 'Saver', version: '1.0.0', min_app: '0.16.1', kind: 'plugin', main: 'main.js',
+  const plugin = {schema: 3, id: 'saver', name: 'Saver', version: '1.0.0', min_app: '0.16.2', kind: 'plugin', main: 'main.js',
     permissions: ['playback', 'downloads'], slots: [{id: 'save', place: 'player', title: 'Save button'}, {id: 'tips', place: 'home.top'}]};
   assert.deepEqual(validate(plugin), []);
   assert.ok(PERMISSIONS.includes('downloads'));
-  // Needs Glyph 0.16.1 and code; one slot per place and id; known places only.
-  assert.ok(validate({...plugin, min_app: '0.16.0'}).some(e => e.includes('0.16.1')));
+  // Needs Glyph 0.16.2 and code; one slot per place and id; known places only.
+  assert.ok(validate({...plugin, min_app: '0.16.0'}).some(e => e.includes('0.16.2')));
   assert.ok(validate({...plugin, main: undefined, permissions: []}).some(e => e.includes('need code')));
   for (const slots of [
     [{id: 'a', place: 'player'}, {id: 'b', place: 'player'}],
