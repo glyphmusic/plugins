@@ -155,7 +155,7 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
   z-index: 3;
   transform-origin: center bottom;
   transform: scaleY(var(--snow-level, 1));
-  background: url("assets/snow-cap.svg") center bottom / 100% 100% no-repeat;
+  background: url("assets/snow-cap.svg") center bottom / auto 100% repeat-x;
   filter: drop-shadow(0 1px 5px rgba(190, 224, 255, .36));
   transition:
     transform .45s cubic-bezier(.22, 1.32, .36, 1),
@@ -174,9 +174,9 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
   z-index: 2;
   background-image: url("assets/frost-left.svg"), url("assets/frost-right.svg");
   background-position: left bottom, right top;
-  background-size: 165px 82px, 195px 96px;
+  background-size: 130px 65px, 150px 75px;
   background-repeat: no-repeat;
-  opacity: .90;
+  opacity: .55;
   transition: opacity .55s ease, filter .5s ease;
 }
 
@@ -250,7 +250,7 @@ html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-p
   z-index: 3;
   transform-origin: center bottom;
   transform: scaleY(var(--snow-level, 1));
-  background: url("assets/snow-cap.svg") center bottom / 100% 100% no-repeat;
+  background: url("assets/snow-cap.svg") center bottom / auto 100% repeat-x;
   filter: drop-shadow(0 1px 4px rgba(190, 224, 255, .34));
   transition:
     transform .26s cubic-bezier(.22, 1.35, .36, 1),
@@ -292,7 +292,7 @@ html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-p
   height: 14px;
   pointer-events: none;
   z-index: 3;
-  background: url("assets/snow-cap.svg") center bottom / 100% 100% no-repeat;
+  background: url("assets/snow-cap.svg") center bottom / auto 100% repeat-x;
 }
 
 [data-part="menu"]::after {
@@ -364,7 +364,7 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
   z-index: 2;
   transform-origin: center bottom;
   transform: scaleY(var(--snow-level, 1));
-  background: url("assets/snow-cap.svg") center bottom / 100% 100% no-repeat;
+  background: url("assets/snow-cap.svg") center bottom / auto 100% repeat-x;
   filter: drop-shadow(0 1px 5px rgba(190, 224, 255, .36));
   transition:
     transform .45s cubic-bezier(.22, 1.32, .36, 1),
@@ -410,7 +410,7 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
   z-index: 2;
   transform-origin: center bottom;
   transform: scaleY(var(--snow-level, 1));
-  background: url("assets/snow-cap.svg") center bottom / 100% 100% no-repeat;
+  background: url("assets/snow-cap.svg") center bottom / auto 100% repeat-x;
   filter: drop-shadow(0 1px 5px rgba(190, 224, 255, .36));
   transition:
     transform .45s cubic-bezier(.22, 1.32, .36, 1),
