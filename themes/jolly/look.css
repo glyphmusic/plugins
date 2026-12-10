@@ -278,7 +278,10 @@ html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-p
   transition: opacity .3s ease;
 }
 
-/* Menus: crisp frost edge. Dialogs get only the snow cap above, no outline */
+/* Menus: crisp frost edge. Dialogs get only the snow cap above, no outline.
+   The dialog is its own anchor: panels are not positioned in Glyph's CSS, so
+   without this the cap would anchor to the full-screen layer instead. */
+[data-part="dialog"] { position: relative; }
 [data-part="menu"] {
   border: 1px solid var(--border-strong);
 }
