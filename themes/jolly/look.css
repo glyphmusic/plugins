@@ -149,8 +149,8 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
   position: absolute;
   left: 10px;
   right: 10px;
-  top: -15px;
-  height: 16px;
+  top: -8px;
+  height: 9px;
   pointer-events: none;
   z-index: 3;
   transform-origin: center bottom;
@@ -244,8 +244,8 @@ html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-p
   position: absolute;
   left: 6px;
   right: 6px;
-  top: -11px;
-  height: 12px;
+  top: -7px;
+  height: 8px;
   pointer-events: none;
   z-index: 3;
   transform-origin: center bottom;
@@ -288,8 +288,8 @@ html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-p
   position: absolute;
   left: 12px;
   right: 12px;
-  top: -13px;
-  height: 14px;
+  top: -8px;
+  height: 9px;
   pointer-events: none;
   z-index: 3;
   background: url("assets/snow-cap.svg") center bottom / auto 100% repeat-x;
@@ -375,8 +375,8 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
 [data-part="now-playing"] .car::before {
   left: 10px;
   right: 10px;
-  top: -12px;
-  height: 16px;
+  top: -7px;
+  height: 10px;
 }
 
 /* Low screens clip the cover carousel, so the drift sits inside its top edge */
@@ -384,14 +384,14 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
   left: 8px;
   right: 8px;
   top: 0;
-  height: 16px;
+  height: 10px;
 }
 
 [data-part="now-playing"] .bleed-hero::before {
   left: 0;
   right: 0;
   top: 0;
-  height: 18px;
+  height: 11px;
 }
 
 /* Desktop Now Playing: the same snowdrift on the cover art */
@@ -404,8 +404,8 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
   position: absolute;
   left: 14px;
   right: 14px;
-  top: -18px;
-  height: 20px;
+  top: -11px;
+  height: 12px;
   pointer-events: none;
   z-index: 2;
   transform-origin: center bottom;
