@@ -149,18 +149,39 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
   position: absolute;
   left: 10px;
   right: 10px;
-  top: -8px;
-  height: 9px;
+  top: -17px;
+  height: 18px;
   pointer-events: none;
   z-index: 3;
   transform-origin: center bottom;
-  transform: scaleY(var(--snow-level, 1));
-  background: url("assets/snow-cap.svg") center bottom / auto 100% repeat-x;
-  filter: drop-shadow(0 1px 5px rgba(190, 224, 255, .36));
+  --jolly-depth: var(--snow-level, 1);
+  --jolly-gust-cap: 0px;
+  transform: scaleY(var(--jolly-depth));
+  background: url("assets/bar-snow.svg") center bottom / 100% 100% no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(190, 224, 255, .18));
   transition:
-    transform .45s cubic-bezier(.22, 1.32, .36, 1),
+    transform .32s cubic-bezier(.22, 1, .36, 1),
     filter .45s cubic-bezier(.22, 1, .36, 1),
     opacity .3s ease;
+}
+
+/* Leave room for snow while keeping the sliding artwork clipped. */
+html:not([data-opt-jolly-snow-caps="false"]) [data-part="mini-bar"],
+html:not([data-opt-jolly-snow-caps="false"]) [data-part="mini-player"]:not(.win):not(.pip) {
+  overflow: visible;
+}
+
+[data-part="mini-bar"] .tint {
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+[data-part="mini-player"]::before {
+  background-image: url("assets/mini-player-snow.svg");
+}
+
+[data-part="mini-bar"]::before {
+  background-image: url("assets/mini-bar-snow.svg");
 }
 
 [data-part="player-bar"]::after,
@@ -180,51 +201,61 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
   transition: opacity .55s ease, filter .5s ease;
 }
 
-/* Fluent bar & snow-cap reactions to song actions */
-html[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
-html[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
-html[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before,
-html[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="search-field"]::before {
-  transform: translateY(-2px) scaleY(calc(var(--snow-level, 1) * 1.18));
-  filter: drop-shadow(0 0 10px rgba(220, 242, 255, .72));
-}
+@media (prefers-reduced-motion: no-preference) {
+  /* Compress the remaining snow briefly while Glyph lowers the snow level. */
+  html[data-song-action]:not(.reduce-motion):not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
+  html[data-song-action]:not(.reduce-motion):not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
+  html[data-song-action]:not(.reduce-motion):not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before {
+    --jolly-depth: calc(var(--snow-level, 1) * .68);
+  }
 
-html[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
-html[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
-html[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before,
-html[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="search-field"]::before {
-  transform: translateX(calc(var(--jolly-gust-cap) * -1)) skewX(calc(var(--jolly-gust-skew) * -1)) scaleY(calc(var(--snow-level, 1) * 1.08));
-  filter: drop-shadow(-3px 0 8px rgba(210, 238, 255, .62));
-}
+  html:not(.reduce-motion)[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
+  html:not(.reduce-motion)[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
+  html:not(.reduce-motion)[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before {
+    filter: drop-shadow(0 0 6px rgba(220, 242, 255, .48));
+  }
 
-html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
-html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
-html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before,
-html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="search-field"]::before {
-  transform: translateX(var(--jolly-gust-cap)) skewX(var(--jolly-gust-skew)) scaleY(calc(var(--snow-level, 1) * 1.08));
-  filter: drop-shadow(3px 0 8px rgba(210, 238, 255, .62));
-}
+  html:not(.reduce-motion)[data-song-action="play"]:not([data-opt-jolly-playback-motion="false"]) [data-part="search-field"]::before {
+    transform: translateY(-2px) scaleY(calc(var(--snow-level, 1) * 1.18));
+    filter: drop-shadow(0 0 10px rgba(220, 242, 255, .72));
+  }
 
-html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
-html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
-html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before {
-  transform: translateY(-2.5px) scaleY(calc(var(--snow-level, 1) * 1.16));
-  filter: drop-shadow(0 0 12px rgba(232, 67, 85, .78));
-}
+  html:not(.reduce-motion)[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
+  html:not(.reduce-motion)[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
+  html:not(.reduce-motion)[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before,
+  html:not(.reduce-motion)[data-song-action="next"]:not([data-opt-jolly-playback-motion="false"]) [data-part="search-field"]::before {
+    transform: translateX(calc(var(--jolly-gust-cap) * -1)) skewX(calc(var(--jolly-gust-skew) * -1)) scaleY(var(--jolly-depth, calc(var(--snow-level, 1) * 1.08)));
+    filter: drop-shadow(-3px 0 8px rgba(210, 238, 255, .62));
+  }
 
-html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"],
-html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"],
-html[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"] {
-  border-color: rgba(232, 67, 85, .62);
-  box-shadow: inset 0 1px 0 rgba(255, 198, 206, .36), 0 0 26px rgba(232, 67, 85, .26);
-}
+  html:not(.reduce-motion)[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
+  html:not(.reduce-motion)[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
+  html:not(.reduce-motion)[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before,
+  html:not(.reduce-motion)[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [data-part="search-field"]::before {
+    transform: translateX(var(--jolly-gust-cap)) skewX(var(--jolly-gust-skew)) scaleY(var(--jolly-depth, calc(var(--snow-level, 1) * 1.08)));
+    filter: drop-shadow(3px 0 8px rgba(210, 238, 255, .62));
+  }
 
-html[data-song-action="pause"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::after,
-html[data-song-action="pause"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::after,
-html[data-song-action="pause"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::after,
-html[data-song-action="seek"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::after {
-  opacity: 1;
-  filter: brightness(1.36);
+  html:not(.reduce-motion)[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::before,
+  html:not(.reduce-motion)[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::before,
+  html:not(.reduce-motion)[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::before {
+    filter: drop-shadow(0 0 12px rgba(232, 67, 85, .78));
+  }
+
+  html:not(.reduce-motion)[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"],
+  html:not(.reduce-motion)[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"],
+  html:not(.reduce-motion)[data-song-action="like"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"] {
+    border-color: rgba(232, 67, 85, .62);
+    box-shadow: inset 0 1px 0 rgba(255, 198, 206, .36), 0 0 26px rgba(232, 67, 85, .26);
+  }
+
+  html:not(.reduce-motion)[data-song-action="pause"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::after,
+  html:not(.reduce-motion)[data-song-action="pause"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-player"]::after,
+  html:not(.reduce-motion)[data-song-action="pause"]:not([data-opt-jolly-playback-motion="false"]) [data-part="mini-bar"]::after,
+  html:not(.reduce-motion)[data-song-action="seek"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::after {
+    opacity: 1;
+    filter: brightness(1.36);
+  }
 }
 
 html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-part="player-bar"]::after,
@@ -250,7 +281,7 @@ html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-p
   z-index: 3;
   transform-origin: center bottom;
   transform: scaleY(var(--snow-level, 1));
-  background: url("assets/snow-cap.svg") center bottom / auto 100% repeat-x;
+  background: url("assets/snow-cap.svg") center bottom / 100% 100% no-repeat;
   filter: drop-shadow(0 1px 4px rgba(190, 224, 255, .34));
   transition:
     transform .26s cubic-bezier(.22, 1.35, .36, 1),
@@ -295,7 +326,7 @@ html[data-playing="false"]:not([data-opt-jolly-playback-motion="false"]) [data-p
   height: 9px;
   pointer-events: none;
   z-index: 3;
-  background: url("assets/snow-cap.svg") center bottom / auto 100% repeat-x;
+  background: url("assets/dialog-snow.svg") center bottom / 100% 100% no-repeat;
 }
 
 [data-part="menu"]::after {
@@ -367,7 +398,7 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
   z-index: 2;
   transform-origin: center bottom;
   transform: scaleY(var(--snow-level, 1));
-  background: url("assets/snow-cap.svg") center bottom / auto 100% repeat-x;
+  background: url("assets/carousel-snow.svg") center bottom / 100% 100% no-repeat;
   filter: drop-shadow(0 1px 5px rgba(190, 224, 255, .36));
   transition:
     transform .45s cubic-bezier(.22, 1.32, .36, 1),
@@ -378,26 +409,35 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
 [data-part="now-playing"] .car::before {
   left: 10px;
   right: 10px;
-  top: -7px;
+  top: -9px;
   height: 10px;
 }
 
-/* Low screens clip the cover carousel, so the drift sits inside its top edge */
-[data-part="now-playing"] .hero.low .car::before {
-  left: 8px;
-  right: 8px;
-  top: 0;
-  height: 10px;
+/* Clip the moving slides separately from the snow on short screens. */
+html:not([data-opt-jolly-snow-caps="false"]) [data-part="now-playing"] .hero.low .car {
+  overflow: visible;
+  clip-path: inset(-10px 0 0 round 0 0 8px 8px);
+}
+
+/* Full-bleed art starts at the viewport edge. Reserve the top strip for snow. */
+html:not([data-opt-jolly-snow-caps="false"]) [data-part="now-playing"] .bleed-hero {
+  margin-top: 10px;
+  overflow: visible;
+  clip-path: inset(-10px 0 0);
+  mask-clip: no-clip;
+  mask-size: 100% calc(100% + 10px);
+  mask-position: bottom;
 }
 
 [data-part="now-playing"] .bleed-hero::before {
-  left: 0;
-  right: 0;
-  top: 0;
+  background-image: url("assets/hero-snow.svg");
+  left: 8px;
+  right: 8px;
+  top: -10px;
   height: 11px;
 }
 
-/* Desktop Now Playing: the same snowdrift on the cover art */
+/* Desktop Now Playing: snowdrift on the cover art */
 [data-part="now-playing-cover"] {
   position: relative;
 }
@@ -413,7 +453,7 @@ html[data-song-action="prev"]:not([data-opt-jolly-playback-motion="false"]) [dat
   z-index: 2;
   transform-origin: center bottom;
   transform: scaleY(var(--snow-level, 1));
-  background: url("assets/snow-cap.svg") center bottom / auto 100% repeat-x;
+  background: url("assets/cover-snow.svg") center bottom / 100% 100% no-repeat;
   filter: drop-shadow(0 1px 5px rgba(190, 224, 255, .36));
   transition:
     transform .45s cubic-bezier(.22, 1.32, .36, 1),

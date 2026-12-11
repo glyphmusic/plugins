@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="20" viewBox="0 0 600 20" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="powder" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop stop-color="#fff"/>
+      <stop offset=".58" stop-color="#e2effd" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#aecde9" stop-opacity=".32"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#powder)" d="M0 20 C4 19 9 10 24 10 S39 12 49 9 C60 6 62 2 80 2 C109 2 116 14 150 14 C167 14 171 12 180 12 C196 12 196 17 229 17 C256 17 266 8 282 8 C289 8 293 10 301 10 C318 10 321 5 341 5 C370 5 370 15 421 15 C432 15 443 11 455 11 C471 11 472 13 488 13 C517 13 521 1 551 1 C564 1 571 7 575 10 C584 17 595 15 600 20 Z"/>
+</svg>

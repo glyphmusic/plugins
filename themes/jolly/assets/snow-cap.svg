@@ -1,21 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="28" viewBox="0 0 600 28" preserveAspectRatio="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="20" viewBox="0 0 600 20" preserveAspectRatio="none">
   <defs>
-    <linearGradient id="snowBack" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#f2f8ff" stop-opacity=".95"/>
-      <stop offset="65%" stop-color="#c9e2fb" stop-opacity=".92"/>
-      <stop offset="100%" stop-color="#96bce3" stop-opacity=".75"/>
-    </linearGradient>
-    <linearGradient id="snowFront" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity=".98"/>
-      <stop offset="52%" stop-color="#e3f1ff" stop-opacity=".96"/>
-      <stop offset="100%" stop-color="#adcceb" stop-opacity=".82"/>
+    <linearGradient id="powder" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop stop-color="#fff"/>
+      <stop offset=".58" stop-color="#e2effd" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#aecde9" stop-opacity=".32"/>
     </linearGradient>
   </defs>
-  <!-- Back pillowy snowbank layer. The tile edges meet at the same height on
-       both sides, so repeating it across a bar joins up without gaps. -->
-  <path fill="url(#snowBack)" d="M0,10 C30,3 70,3 100,5 C130,7 170,12 200,11 C230,10 270,4 300,6 C330,8 370,13 400,11 C430,9 470,3 500,5 C530,7 570,12 600,10 L600,28 L0,28 Z"/>
-  <!-- Front sculpted drifts for 3D depth -->
-  <path fill="url(#snowFront)" d="M0,16 C40,9 80,8 120,12 C160,16 200,9 240,12 C280,15 320,8 360,11 C400,14 440,9 480,12 C520,15 560,10 600,16 L600,28 L0,28 Z"/>
-  <!-- Soft bright powder highlights along the crests -->
-  <path fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round" d="M20,8 C50,4 80,4 105,6 M220,7 C260,3 290,4 310,7 M420,6 C460,3 490,4 510,6"/>
+  <path fill="url(#powder)" d="M0 20 C35 19 48 3 118 3 C148 3 157 6 178 6 C189 6 197 5 211 5 C248 5 261 16 332 16 C373 16 404 12 432 12 C458 12 469 14 497 14 C513 14 523 9 542 9 C571 9 584 19 600 20 Z"/>
 </svg>
