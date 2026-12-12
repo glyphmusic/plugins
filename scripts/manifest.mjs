@@ -15,7 +15,8 @@ export const KINDS = ['theme', 'extension', 'plugin', 'bundle'];
 /** Permissions plugin code can ask for. */
 export const PERMISSIONS = ['playback', 'library', 'search', 'settings', 'network', 'audio', 'lyrics_provider', 'songs', 'downloads'];
 /** Places where a plugin's code shows its own HTML in a locked box (`slots`, glyph-core/src/plugins/slots.rs). */
-export const SLOT_PLACES = ['home.top', 'home.bottom', 'sidebar', 'player', 'now_playing', 'search', 'library', 'page', 'settings'];
+const SHELL_SLOTS = ['shell.top', 'shell.bottom', 'queue', 'list', 'artist'];
+export const SLOT_PLACES = ['home.top', 'home.bottom', ...SHELL_SLOTS, 'sidebar', 'player', 'now_playing', 'search', 'library', 'page', 'settings'];
 /** Most slots one plugin may have, and the most HTML one slot shows (`ui.slot`). */
 export const MAX_SLOTS = 8;
 export const MAX_SLOT_HTML = 64 * 1024;
@@ -82,7 +83,7 @@ export const MAX_APP_ICON = 1024 * 1024;
 export const APP_ICON_MIN = 64, APP_ICON_MAX = 1024;
 /** Parts a look can order and hide: home page sections, sidebar entries, phone tabs. Unknown names are allowed (newer Glyph). */
 export const LAYOUT_AREAS = {
-  home: ['greeting', 'cards', 'recent', 'new_releases', 'mixes', 'recs', 'trending'],
+  home: ['greeting', 'cards', 'new_releases', 'mixes', 'recs', 'recent', 'community_played', 'community_liked', 'trending'],
   sidebar: ['home', 'search', 'library', 'now_playing', 'lists'],
   tabs: ['home', 'search', 'library'],
 };
@@ -131,6 +132,7 @@ export const LOOK_SINCE = [
   ['look.sidebar_position', '0.13.6', l => l.sidebar_position !== undefined],
   ['look.splash', '0.13.6', l => l.splash !== undefined],
   ['look.spacing and look.spacings', '0.16.0', l => l.spacing !== undefined || l.spacings !== undefined],
+  ['look.shell', '0.18.1', l => l.shell !== undefined],
 ];
 /** Extension parts and the first Glyph that knows them (min_app, like LOOK_SINCE). */
 export const EXTENSION_SINCE = [
@@ -143,6 +145,7 @@ export const EXTENSION_SINCE = [
   ['the kinds "plugin" and "bundle"', '0.16.0', m => m.kind === 'plugin' || m.kind === 'bundle'],
   ['icon', '0.16.0', m => m.icon !== undefined],
   ['slots', '0.16.2', m => Array.isArray(m.slots) && m.slots.length > 0],
+  ['shell, queue, list and artist slots', '0.18.1', m => Array.isArray(m.slots) && m.slots.some(s => SHELL_SLOTS.includes(s?.place))],
   ['the downloads permission', '0.16.2', m => Array.isArray(m.permissions) && m.permissions.includes('downloads')],
 ];
 
@@ -272,13 +275,42 @@ function validateTheme(t) {
   return err;
 }
 
+function validateShell(s, err) {
+  const options = {navigation: ['rail', 'wide', 'top'], player: ['bottom', 'inset', 'top'], mobile: ['player-first', 'tabs-first'], mix_art: ['glyph', 'track']};
+  if (!isObj(s) || Object.keys(s).some(k => ![...Object.keys(options), 'transport', 'tools', 'blocks'].includes(k))
+      || !Object.keys(s).some(k => k !== 'blocks' || s.blocks?.length)) {
+    err.push('look.shell needs navigation, player, mobile, transport, tools or blocks');
+    return;
+  }
+  for (const [k, choices] of Object.entries(options)) {
+    if (s[k] !== undefined && !choices.includes(s[k])) err.push(`look.shell.${k} must be one of ${choices.join(', ')}`);
+  }
+  if (Array.isArray(s.transport?.hide) && s.transport.hide.includes('play')) err.push('look.shell.transport cannot hide play');
+  if (s.blocks === undefined) return;
+  if (!Array.isArray(s.blocks) || s.blocks.length > 8) { err.push('look.shell.blocks takes up to 8 blocks'); return; }
+  const seen = new Set();
+  for (const [i, b] of s.blocks.entries()) {
+    const at = `look.shell.blocks[${i}]`;
+    if (!isObj(b) || Object.keys(b).some(k => !['id', 'style', 'source', 'limit', 'title'].includes(k))) {
+      err.push(`${at} needs id, style and source with optional limit and title`); continue;
+    }
+    if (!validKey(b.id) || b.id.length > 32 || seen.has(b.id)) err.push(`${at} needs a unique id with 1 to 32 lowercase letters, digits, _ or -`);
+    seen.add(b.id);
+    if (!['auto', 'mix', 'recs', 'recent', 'liked', 'trending', 'community_played', 'community_liked'].includes(b.source)) err.push(`${at} has an unknown source`);
+    if (!['hero', 'rows', 'cards'].includes(b.style)) err.push(`${at} has an unknown style`);
+    if (b.limit !== undefined && (!Number.isInteger(b.limit) || b.limit < 1 || b.limit > 24)) err.push(`${at}.limit must be an integer from 1 to 24`);
+    if (b.title !== undefined && (!isText(b.title) || textLen(b.title) > 80)) err.push(`${at}.title must be text of at most 80 characters`);
+  }
+}
+
 function validateLook(l) {
   if (!isObj(l)) return ['"look" must be an object'];
   const err = [];
   const bgs = l.backgrounds ?? [], assets = l.assets ?? [], icons = l.icons ?? {}, iconsHover = l.icons_hover ?? {}, iconHover = l.icon_hover ?? {};
-  if (l.font === undefined && l.mono === undefined && l.app_icon === undefined && l.home === undefined && l.sidebar === undefined && l.tabs === undefined && l.sidebar_position === undefined && l.splash === undefined && l.radius === undefined && l.spacing === undefined && l.spacings === undefined && l.css === undefined && !(Array.isArray(bgs) && bgs.length)
+  if (l.shell !== undefined) validateShell(l.shell, err);
+  if (l.shell === undefined && l.font === undefined && l.mono === undefined && l.app_icon === undefined && l.home === undefined && l.sidebar === undefined && l.tabs === undefined && l.sidebar_position === undefined && l.splash === undefined && l.radius === undefined && l.spacing === undefined && l.spacings === undefined && l.css === undefined && !(Array.isArray(bgs) && bgs.length)
     && !(Array.isArray(assets) && assets.length) && !(isObj(icons) && Object.keys(icons).length) && !(isObj(iconsHover) && Object.keys(iconsHover).length) && !(isObj(iconHover) && Object.keys(iconHover).length)) {
-    err.push('look: needs a font, mono, app_icon, radius, spacing, spacings, backgrounds, css, assets, icons, icons_hover, icon_hover, home, sidebar, tabs, sidebar_position or splash');
+    err.push('look: needs a font, mono, app_icon, radius, spacing, spacings, backgrounds, css, assets, icons, icons_hover, icon_hover, home, sidebar, tabs, shell, sidebar_position or splash');
   }
   const [lo, hi] = SPACING_RANGE;
   const okSpace = v => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
@@ -300,8 +332,7 @@ function validateLook(l) {
     else if (s.tint !== undefined && (!Array.isArray(s.tint) || s.tint.length !== s.art.length || !s.tint.every(row))) err.push('look.splash.tint has one row per row of look.splash.art');
     else if (s.speed !== undefined && !(typeof s.speed === 'number' && s.speed >= 0.5 && s.speed <= 2)) err.push('look.splash.speed must be a number from 0.5 to 2');
   }
-  for (const area of Object.keys(LAYOUT_AREAS)) {
-    const spec = l[area];
+  for (const [area, spec] of [...Object.keys(LAYOUT_AREAS).map(k => [k, l[k]]), ['shell.transport', l.shell?.transport], ['shell.tools', l.shell?.tools]]) {
     if (spec === undefined) continue;
     if (!isObj(spec) || Object.keys(spec).some(k => k !== 'order' && k !== 'hide')) { err.push(`look.${area} must be an object with "order" and/or "hide"`); continue; }
     for (const key of ['order', 'hide']) {

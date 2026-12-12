@@ -65,6 +65,13 @@ test('looks: order and hide parts of the home page, sidebar and tabs', () => {
   const ext = {schema: 2, id: 'neon', name: 'Neon', version: '1.0.0', min_app: '0.13.6', kind: 'extension'};
   assert.deepEqual(validate({...ext, look: {home: {order: ['mixes', 'recent'], hide: ['trending']}, sidebar: {hide: ['now_playing']}, tabs: {order: ['library']}}}), []);
   assert.deepEqual(validate({...ext, look: {home: {hide: ['from-the-future']}}}), []);
+  const shell = {navigation: 'rail', player: 'inset', blocks: [{id: 'mix', source: 'auto', style: 'hero', title: {en: 'Mix'}}]};
+  assert.deepEqual(validate({...ext, min_app: '0.18.1', look: {shell}}), []);
+  assert.ok(validate({...ext, look: {shell}}).length);
+  for (const bad of [{transport: {hide: ['play']}}, {tools: {order: ['more', 'more']}}, {blocks: [...shell.blocks, ...shell.blocks]},
+    {blocks: [{...shell.blocks[0], limit: 25}]}, {blocks: [{...shell.blocks[0], source: 'account'}]}]) {
+    assert.ok(validate({...ext, min_app: '0.18.1', look: {shell: bad}}).length, JSON.stringify(bad));
+  }
   for (const bad of [{home: []}, {home: {hide: ['Recent']}}, {sidebar: {order: ['home', 'home']}}, {tabs: {show: ['home']}}]) {
     assert.ok(validate({...ext, look: bad}).length, JSON.stringify(bad));
   }
@@ -219,6 +226,9 @@ test('slots: own HTML in fixed places, and the downloads permission', async () =
     permissions: ['playback', 'downloads'], slots: [{id: 'save', place: 'player', title: 'Save button'}, {id: 'tips', place: 'home.top'}]};
   assert.deepEqual(validate(plugin), []);
   assert.ok(PERMISSIONS.includes('downloads'));
+  const slots = ['shell.top', 'shell.bottom', 'list', 'artist', 'queue'].map((place, i) => ({id: `p${i}`, place}));
+  assert.deepEqual(validate({...plugin, min_app: '0.18.1', slots}), []);
+  assert.ok(validate({...plugin, slots}).length);
   // Needs Glyph 0.16.2 and code; one slot per place and id; known places only.
   assert.ok(validate({...plugin, min_app: '0.16.0'}).some(e => e.includes('0.16.2')));
   assert.ok(validate({...plugin, main: undefined, permissions: []}).some(e => e.includes('need code')));

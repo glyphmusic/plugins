@@ -67,6 +67,12 @@ for (const f of docFiles) {
     const cells = line.slice(1, line.trimEnd().endsWith('|') ? line.trimEnd().length - 1 : undefined).split(/(?<!\\)\|/).map((c) => c.trim());
     if (!header) { header = cells; continue; }
     if (/^-+$/.test(cells[0].replace(/[:\s]/g, ''))) continue;
+    if (page === 'looks' && header[0] === 'Area' && header[1] === 'Parts' && heading === 'Hooks you can rely on') {
+      for (const [, part] of (cells[1] ?? '').matchAll(/`([a-z][a-z-]+)`/g)) {
+        const selector = part.startsWith('data-') ? `[${part}]` : `[data-part="${part}"]`;
+        add('css hook', selector, cells[0], {url: `${DOCS_URL}looks#${anchor}`, section: heading});
+      }
+    }
     const kind = TABLE_KINDS[header[0].toLowerCase()] ?? null;
     const names = [...cells[0].matchAll(/`([^`]+)`/g)].map((m) => m[1]);
     if (!kind || !names.length) continue;
@@ -129,10 +135,11 @@ const protectedKeys = [...(/const PROTECTED_KEYS: &\[&str\] = &\[([^\]]*)\]/.exe
 const schema = JSON.parse(read(repo, 'schema/glyph-plugin.schema.json'));
 const deref = (s) => (s?.$ref ? schema.$defs[s.$ref.split('/').pop()] : s);
 function walk(s, path, depth = 0) {
+  const description = s?.description;
   s = deref(s);
   if (!s || depth > 6) return;
   if (path) {
-    const bits = [s.description?.replace(/\.$/, ''), s.enum ? `one of: ${s.enum.join(', ')}` : '', s.type ? `type: ${[].concat(s.type).join('/')}` : ''];
+    const bits = [(description ?? s.description)?.replace(/\.$/, ''), s.enum ? `one of: ${s.enum.join(', ')}` : '', s.type ? `type: ${[].concat(s.type).join('/')}` : ''];
     if (s.minimum != null || s.maximum != null) bits.push(`range: ${s.minimum ?? ''}..${s.maximum ?? ''}`);
     add('field', path, bits.filter(Boolean).join('. '), {url: `${DOCS_URL}manifest`});
   }

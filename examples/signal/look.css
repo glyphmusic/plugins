@@ -1,0 +1,31 @@
+:root { --gap: 6px; --card: #222; --hover: #ffffff12; --active: #232323; }
+[data-skin] { background: #121212; }
+[data-part="titlebar"], [data-navigation="top"] [data-part="sidebar"] { background: #202020; }
+[data-navigation="top"] [data-part="sidebar"] { padding: 0 16px; }
+[data-part="navigation"] [data-item] { border-radius: 0; border-bottom: 3px solid transparent; }
+[data-part="navigation"] [aria-current="page"] { border-color: var(--accent); }
+[data-view="home"] [data-part="home"] { gap: 32px; max-width: 1160px; margin: auto; }
+[data-block="spotlight"] [data-part="hero"] {
+  background: linear-gradient(120deg, #692510, #ad4120);
+  border-radius: 4px;
+  min-height: 232px;
+}
+[data-block="spotlight"] [data-part="hero-title"] { font-size: clamp(30px, 4cqw, 56px); max-width: 65%; }
+[data-block="spotlight"] [data-part="hero-art"] { opacity: .42; filter: blur(26px); }
+[data-block="spotlight"] [data-control="play"] { border-radius: 40px; background: #ff641c; }
+[data-block="spotlight"] [data-part="hero"]::before {
+  content: "";
+  position: absolute;
+  inset: 14% 4% 14% 67%;
+  background: repeating-linear-gradient(90deg, #ffae79 0 4px, transparent 4px 8px);
+  clip-path: polygon(0 42%, 7% 26%, 12% 39%, 20% 5%, 26% 32%, 34% 17%, 41% 44%, 48% 11%, 53% 24%, 57% 13%, 64% 36%, 70% 28%, 77% 3%, 81% 18%, 88% 11%, 93% 33%, 100% 44%, 100% 56%, 93% 67%, 88% 89%, 81% 82%, 77% 97%, 70% 72%, 64% 64%, 57% 87%, 53% 76%, 48% 89%, 41% 56%, 34% 83%, 26% 68%, 20% 95%, 12% 61%, 7% 74%, 0 58%);
+}
+[data-block="stream"] [data-part="block-rows"] { grid-template-columns: minmax(0, 1fr); gap: 0; }
+[data-block="stream"] [data-part="song-row"] { min-height: 68px; border-bottom: 1px solid #ffffff0f; border-radius: 0; }
+[data-part="player-bar"] { border-radius: 0; background: #202020; }
+[data-part="player-bar"] [data-part="player-tint"] { opacity: .14 !important; }
+[data-part="player-bar"] [data-control="play"] i { background: var(--accent); }
+@media (max-width: 600px) {
+  [data-block="spotlight"] [data-part="hero"]::before { opacity: .6; inset: 34% 4% 34% 72%; }
+  [data-block="spotlight"] [data-part="hero-title"] { font-size: 26px; }
+}

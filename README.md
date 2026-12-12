@@ -78,6 +78,18 @@ Glyph's built-in themes, as a starting point:
 
 ## Add a look
 
+Try the examples in a build with shell support. [Grove](examples/grove)
+uses a wide library and a shelf of liked songs. [Signal](examples/signal)
+puts navigation on top and songs in a single column. Each folder contains a
+manifest and a style sheet. Zip those two files together and install the zip
+in Settings › Plugins, then select the theme in Appearance. Use the
+[page and player selectors](https://docs.glyph.my/plugins/looks#styling-individual-pages)
+to style individual views without requesting any permissions.
+
+Plugins with code can also use `shell.top`, `shell.bottom`, `queue`, `list`
+and `artist` as [slot locations](https://docs.glyph.my/plugins/slots).
+These locations use the same sandbox and action bridge as other slots.
+
 A theme changes colours. A **look** can change the whole interface: the font, how round corners are, Glyph's icons, the app icon, background pictures and a style sheet. Add a `look` object to a theme or an extension. It is pure data (no code), so it also installs from **Community**. Looks need Glyph 0.12.11 or newer, so set `"min_app": "0.12.11"`. The app icon, an own font file, `mono`, `home`, `sidebar`, `tabs`, `sidebar_position` and `splash` need Glyph 0.13.6, so set `"min_app": "0.13.6"` when you use one. `spacing` and `spacings` (space between and inside things, 0.5 tight to 2 airy; `spacings` sets single parts: `page`, `rows`, `grids`, `cards`, `sidebar`, `player`, `menus`, `dialogs`, `buttons`, `fields`, `settings`) need Glyph 0.16.0. The check refuses a lower `min_app`: an older Glyph would install the plugin without those parts.
 
 ```json
@@ -100,6 +112,7 @@ Every field is optional, but a look needs at least one. File paths are relative 
 | `mono` | the monospaced font (numbers, ASCII art), like `font`. Needs Glyph 0.13.6 or newer. |
 | `home`, `sidebar`, `tabs` | put parts in a new order or hide them: `{"order": ["mixes", "recent"], "hide": ["trending"]}`. Home page: `greeting`, `cards`, `recent`, `new_releases`, `mixes`, `recs`, `trending`. Sidebar: `home`, `search`, `library`, `now_playing`, `lists` (Settings always stays). Phone tabs: `home`, `search`, `library`. Needs Glyph 0.13.6 or newer. |
 | `sidebar_position` | `"left"` (Glyph's) or `"right"`: where the sidebar sits on computers. The side panel (queue, lyrics) then opens on the other side. Needs Glyph 0.13.6 or newer. |
+| `shell` | Arrange navigation, player placement, transport buttons, tools and the mobile dock. Add native music sections to Home. See [Looks](https://docs.glyph.my/plugins/looks#navigation-player-and-home-blocks). |
 | `splash` | your own startup animation: `{"art": [rows of ASCII], "tint": [same rows, p = accent colour], "speed": 1}`, up to 40 rows of 60 characters. Shown from the next start. Needs Glyph 0.13.6 or newer. |
 | `app_icon` | your own app icon: a square `.png`, 64 to 1024 pixels, at most 1 MB. Glyph shows it on the window, taskbar, tray and Dock (on Android in the app overview) while the look is in use. Needs Glyph 0.13.6 or newer. |
 | `radius` | `0` to `2`: how round corners are. `0` square, `1` Glyph's (10 px), `2` very round. |

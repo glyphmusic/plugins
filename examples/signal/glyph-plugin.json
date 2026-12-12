@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "signal",
+  "name": "Signal",
+  "version": "1.0.0",
+  "author": "glyphmusic",
+  "description": "A horizontal navigation bar, an orange lead track and a full-width song feed.",
+  "license": "MIT",
+  "min_app": "0.18.1",
+  "kind": "theme",
+  "theme": {
+    "accent": "#ff681f",
+    "glow": [
+      "#3f2011",
+      "#9e4923",
+      "#412415"
+    ],
+    "base": "#040404"
+  },
+  "look": {
+    "font": "inter",
+    "css": "look.css",
+    "shell": {
+      "navigation": "top",
+      "player": "bottom",
+      "mobile": "tabs-first",
+      "transport": {
+        "order": [
+          "previous",
+          "play",
+          "next",
+          "shuffle",
+          "repeat"
+        ]
+      },
+      "tools": {
+        "order": [
+          "volume",
+          "queue",
+          "more"
+        ],
+        "hide": [
+          "devices",
+          "mini",
+          "effects"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "spotlight",
+          "source": "auto",
+          "style": "hero"
+        },
+        {
+          "id": "stream",
+          "source": "trending",
+          "style": "rows",
+          "limit": 12
+        }
+      ]
+    },
+    "home": {
+      "order": [
+        "block_spotlight",
+        "block_stream",
+        "recent",
+        "mixes"
+      ],
+      "hide": [
+        "greeting",
+        "cards",
+        "trending"
+      ]
+    },
+    "sidebar": {
+      "order": [
+        "home",
+        "library",
+        "search"
+      ],
+      "hide": [
+        "lists"
+      ]
+    }
+  }
+}

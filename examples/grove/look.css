@@ -1,0 +1,28 @@
+:root {
+  --gap: 8px;
+  --card: #212121;
+  --panel: #121212;
+  --hover: #ffffff12;
+  --active: #ffffff18;
+}
+[data-skin] { background: black; }
+[data-part="titlebar"] [data-part="search-field"] { background: #242424; border-radius: 40px; }
+[data-part="sidebar"], [data-part="queue"], [data-navigation="wide"] [data-part="page-frame"] {
+  background: #121212;
+  border-radius: 10px;
+  overflow: clip;
+}
+[data-part="sidebar"] { overflow: visible; }
+[data-part="sidebar"] [data-item] { border-radius: 6px; font-size: 15px; font-weight: 700; }
+[data-part="shortcuts"] { border-top: 1px solid #292929; padding-top: 10px; }
+[data-view="home"] [data-part="page-content"] { background: linear-gradient(#1b4439, #121212 360px); }
+[data-part="home"] { gap: 24px; }
+[data-part="home-cards"] { max-width: none !important; }
+[data-part="home"] [data-part="section-title"] { letter-spacing: -.035em; font-weight: 780; font-size: 24px; }
+[data-part="home"] [data-part="section-accent"] { color: inherit; }
+[data-part="home"] [data-part="card-art"] { border-radius: 6px; box-shadow: 0 5px 16px #0005; }
+[data-part="player-bar"] { background: black; }
+[data-part="player-bar"] [data-part="player-tint"] { display: none; }
+[data-part="player-bar"] [data-part="player-tools"] { background: transparent; }
+[data-part="mobile-pane"] { background: #121212; }
+[data-part="mobile-dock"] [data-part="mini-bar"] { background: #204638; }

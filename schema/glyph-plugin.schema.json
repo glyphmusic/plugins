@@ -246,7 +246,7 @@
         "required": ["id", "place"],
         "properties": {
           "id": { "$ref": "#/$defs/key" },
-          "place": { "enum": ["home.top", "home.bottom", "sidebar", "player", "now_playing", "search", "library", "page", "settings"] },
+          "place": { "enum": ["home.top", "home.bottom", "shell.top", "shell.bottom", "queue", "list", "artist", "sidebar", "player", "now_playing", "search", "library", "page", "settings"] },
           "title": { "$ref": "#/$defs/text", "description": "What the slot is (screen readers, the plugin's details); at most 40 characters." }
         },
         "additionalProperties": false
@@ -339,7 +339,51 @@
             "order": { "type": "array", "maxItems": 30, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9_-]{1,40}$" } },
             "hide": { "type": "array", "maxItems": 30, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9_-]{1,40}$" } }
           },
-          "description": "Home page sections to put first (order) or hide: greeting, cards, recent, new_releases, mixes, recs, trending."
+          "description": "Order or hide greeting, cards, new_releases, mixes, recs, recent, community_played, community_liked, trending and block_<id> from shell.blocks."
+        },
+        "shell": {
+          "type": "object",
+          "description": "Compose Glyph navigation, player controls and native Home blocks.",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "navigation": { "enum": ["rail", "wide", "top"], "description": "Use icons, a wide sidebar or horizontal desktop navigation." },
+            "player": { "enum": ["bottom", "inset", "top"], "description": "Dock the desktop player below the workspace, beside the sidebar or under the title bar." },
+            "mobile": { "enum": ["player-first", "tabs-first"], "description": "Order of the mini player and phone tabs." },
+            "mix_art": { "enum": ["glyph", "track"], "description": "Use Glyph artwork or a song cover on mix cards." },
+            "transport": {
+              "$ref": "#/$defs/controls",
+              "description": "Order or hide shuffle, previous, play, next and repeat. Play stays visible.",
+              "properties": { "hide": { "not": { "contains": { "const": "play" } } } }
+            },
+            "tools": {
+              "$ref": "#/$defs/controls",
+              "description": "Order or hide more, effects, devices, volume, mini and queue."
+            },
+            "blocks": {
+              "type": "array",
+              "maxItems": 8,
+              "description": "Home sections rendered by Glyph with local feeds and controls.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "style", "source"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z0-9_-]{1,32}$", "description": "Unique block id. Use block_<id> in look.home." },
+                  "style": { "enum": ["hero", "rows", "cards"] },
+                  "source": { "enum": ["auto", "mix", "recs", "recent", "liked", "trending", "community_played", "community_liked"] },
+                  "title": {
+                    "description": "Optional title, in one or several languages.",
+                    "oneOf": [
+                      { "type": "string", "maxLength": 80 },
+                      { "type": "object", "propertyNames": { "pattern": "^[a-z]{2}$" }, "additionalProperties": { "type": "string", "maxLength": 80 } }
+                    ]
+                  },
+                  "limit": { "type": "integer", "minimum": 1, "maximum": 24, "default": 12 }
+                }
+              }
+            }
+          }
         },
         "sidebar": {
           "type": "object",
@@ -533,6 +577,14 @@
     { "if": { "required": ["slots"] }, "then": { "required": ["main"] } }
   ],
   "$defs": {
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "order": { "type": "array", "maxItems": 30, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9_-]{1,40}$" } },
+        "hide": { "type": "array", "maxItems": 30, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9_-]{1,40}$" } }
+      }
+    },
     "colour": {
       "type": "string",
       "pattern": "^#[0-9a-fA-F]{6}$"

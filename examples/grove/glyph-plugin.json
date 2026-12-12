@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "grove",
+  "name": "Grove",
+  "version": "1.0.0",
+  "author": "glyphmusic",
+  "description": "A wide library, pinned shortcuts and a green player on black.",
+  "license": "MIT",
+  "min_app": "0.18.1",
+  "kind": "theme",
+  "theme": {
+    "accent": "#1ed760",
+    "glow": [
+      "#162a20",
+      "#274b35",
+      "#131718"
+    ],
+    "base": "#040404"
+  },
+  "look": {
+    "font": "inter",
+    "css": "look.css",
+    "shell": {
+      "navigation": "wide",
+      "player": "bottom",
+      "tools": {
+        "order": [
+          "queue",
+          "devices",
+          "volume",
+          "mini",
+          "effects",
+          "more"
+        ]
+      },
+      "blocks": [
+        {
+          "id": "favorites",
+          "source": "liked",
+          "style": "cards",
+          "limit": 10
+        }
+      ]
+    },
+    "home": {
+      "order": [
+        "cards",
+        "block_favorites",
+        "mixes",
+        "recent",
+        "recs"
+      ],
+      "hide": [
+        "greeting"
+      ]
+    },
+    "sidebar": {
+      "order": [
+        "home",
+        "search",
+        "library"
+      ]
+    }
+  }
+}
