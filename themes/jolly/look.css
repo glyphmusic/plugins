@@ -629,3 +629,20 @@ html[data-opt-jolly-santa-hat="false"] [data-part="titlebar"]::before {
   71% { transform: translateY(2%) scale(.98); }
   100% { transform: translateY(-3%) scale(1.04); }
 }
+
+html[data-opt-jolly-frosted-lyrics="true"] [data-part="lyrics-scroll"][data-has-active="true"] {
+  --glyph-scroll-motion: 1;
+}
+html[data-opt-jolly-frosted-lyrics="true"] [data-part="lyrics-scroll"]:is([data-has-active="true"], :not([data-has-active]):has([data-active="true"])) [data-part="lyrics-line"][data-active="false"]:not(:hover, :focus-visible) {
+  color: #cde9ff99;
+  filter: blur(1px);
+  transition: filter .24s ease, color .24s ease, transform .3s ease;
+}
+html[data-opt-jolly-frosted-lyrics="true"] [data-part="lyrics-line"][data-offset^="-"] {
+  translate: 0 clamp(-20px, var(--glyph-trail-y-80, 0px), 20px);
+}
+html[data-opt-jolly-frosted-lyrics="true"] [data-part="lyrics-line"][data-active="true"]:not(:hover, :focus-visible) {
+  color: #fff;
+  filter: none;
+  text-shadow: 0 0 14px #9bddff88;
+}

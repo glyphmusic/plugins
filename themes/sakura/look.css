@@ -16,3 +16,57 @@
 [data-part="tooltip"] {
   border: 1px solid var(--border-strong);
 }
+
+[data-part="lyrics-scroll"][data-has-active="true"] {
+  --glyph-scroll-motion: 1;
+}
+
+[data-part="lyrics-line"] {
+  transition: filter 240ms ease, color 240ms ease, transform 300ms ease;
+}
+[data-part="lyrics-scroll"]:is([data-has-active="true"], :not([data-has-active]):has([data-active="true"])) [data-part="lyrics-line"][data-active="false"]:not(:hover, :focus-visible) {
+  filter: blur(1.6px);
+}
+
+/* Leave the active line in sync. Limit displacement during a seek. */
+[data-part="lyrics-line"][data-offset^="-"] {
+  translate: 0 clamp(-32px, var(--glyph-trail-y-120, 0px), 32px);
+}
+[data-part="lyrics-line"][data-offset="-2"] {
+  translate: 0 clamp(-24px, var(--glyph-trail-y-80, 0px), 24px);
+}
+[data-part="lyrics-line"][data-offset="-1"] {
+  translate: 0 clamp(-14px, var(--glyph-trail-y-40, 0px), 14px);
+}
+
+[data-part="lyrics-line"][data-active="true"] {
+  color: #ffe4ee;
+  text-shadow: 0 0 18px #ff8cbb55;
+}
+[data-part="timeline"] [data-part="slider-fill"] {
+  background: linear-gradient(90deg, #d86b99, #ffd8e6);
+}
+html[data-song-action="like"] :is([data-part="player-title"], [data-part="mini-bar"]) {
+  animation: sakura-bloom 700ms ease-out;
+}
+@keyframes sakura-bloom {
+  32% { color: #fff3f8; text-shadow: 0 0 12px #ff92bd, 0 0 22px #ef639c; }
+}
+html[data-song-action="like"] [data-part="now-playing-cover"]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 50% auto auto 50%;
+  width: 10px;
+  height: 14px;
+  border-radius: 90% 15% 90% 20%;
+  background: #ffe2ed;
+  box-shadow: -28px 4px #ffadca, 22px -20px #ffe4ed, 36px 12px #ff91bb, -13px -28px #fff1f4, 5px 30px #f490af;
+  animation: sakura-petals 700ms ease-out both;
+}
+[data-part="now-playing-cover"] { position: relative; }
+@keyframes sakura-petals {
+  from { opacity: 0; transform: scale(.2); }
+  24% { opacity: 1; }
+  to { opacity: 0; transform: translateY(-30px) rotate(65deg) scale(2.4); }
+}

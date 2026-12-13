@@ -2,12 +2,12 @@
   "schema": 1,
   "id": "citrus",
   "name": "Citrus",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "glyphmusic",
-  "description": "Lime and lemon on black, with citrus-slice hearts, its own app icon and startup animation.",
+  "description": "Lime selection markers, a segmented lemon timeline and queue titles that glide into place as you scroll.",
   "license": "MIT",
-  "min_app": "0.13.6",
-  "changes": "Needs Glyph 0.13.6, so the app icon and startup animation always come along.",
+  "min_app": "0.18.3",
+  "changes": "Adds selection markers, a segmented progress bar and staggered queue scrolling.",
   "kind": "theme",
   "theme": {
     "accent": "#d4f54a",
@@ -15,6 +15,7 @@
     "base": "#030402"
   },
   "look": {
+    "css": "look.css",
     "icons": {
       "heart": "icons/heart.svg",
       "heart-fill": "icons/heart-fill.svg"

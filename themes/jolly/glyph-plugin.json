@@ -3,12 +3,12 @@
   "schema": 3,
   "id": "jolly",
   "name": "Jolly",
-  "version": "1.1.7",
+  "version": "1.2.0",
   "author": "glyphmusic",
   "description": "Festive winter crimson on pine night, with falling snow, frosted glass corners, snow-capped bars, animated Christmas icons, Santa hat, app icon and settings.",
   "license": "MIT",
-  "min_app": "0.16.0",
-  "changes": "Fixes inconsistent icon styling and hover feedback across playback, library and settings. Folder actions keep the plus upright, music notes stay connected and the original Jolly animations are preserved.",
+  "min_app": "0.18.3",
+  "changes": "New optional frosted lyrics. The current line thaws and earlier lines drift upwards like snow.",
   "kind": "plugin",
   "theme": {
     "accent": "#e84355",
@@ -23,6 +23,15 @@
         "de": "Playback-Bewegung"
       },
       "items": [
+        {
+          "id": "frosted_lyrics",
+          "type": "toggle",
+          "label": {
+            "en": "Frost inactive lyrics",
+            "de": "Inaktive Liedzeilen vereisen"
+          },
+          "default": false
+        },
         {
           "id": "playback_motion",
           "type": "toggle",

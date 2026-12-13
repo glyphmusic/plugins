@@ -2,12 +2,12 @@
   "schema": 1,
   "id": "aurora",
   "name": "Aurora",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "glyphmusic",
-  "description": "Teal light over a violet night sky, with star hearts, its own app icon and startup animation.",
+  "description": "Northern lights frame the playing cover, sweep across the timeline and light up the next lyric. Pause to dim the glow.",
   "license": "MIT",
-  "min_app": "0.13.6",
-  "changes": "Needs Glyph 0.13.6, so the app icon and startup animation always come along.",
+  "min_app": "0.18.3",
+  "changes": "Adds a playback glow, a moving progress gradient and a preview of the next lyric.",
   "kind": "theme",
   "theme": {
     "accent": "#3ee6c1",
@@ -15,6 +15,7 @@
     "base": "#020406"
   },
   "look": {
+    "css": "look.css",
     "icons": {
       "heart": "icons/heart.svg",
       "heart-fill": "icons/heart-fill.svg"

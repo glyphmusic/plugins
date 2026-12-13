@@ -1,0 +1,17 @@
+[data-part="now-playing-cover"] {
+  transition: box-shadow 550ms ease;
+  border-radius: 12px;
+}
+html[data-playing="true"] [data-part="now-playing-cover"] {
+  box-shadow: -14px 12px 48px #7249ee47, 14px -10px 52px #38ebc53b;
+}
+[data-part="timeline"] [data-part="slider-fill"] {
+  background: linear-gradient(110deg, #9f86ff, #3ee6c1, #d2fff5, #9f86ff) 0 0 / 220% 100%;
+}
+html[data-playing="true"] [data-part="timeline"] [data-part="slider-fill"] {
+  animation: aurora-wave 7s ease-in-out infinite alternate;
+}
+@keyframes aurora-wave { to { background-position: 100% 0; } }
+[data-part="lyrics-line"][data-active="true"] + [data-part="lyrics-line"] { color: #9c92e5; }
+[data-part="lyrics-line"][data-active="true"] { color: #b6fff1; text-shadow: 0 0 16px #36efc966; }
+[data-part="song-row"][data-current="true"] [data-part="song-title"] { color: #7cf5c8; }

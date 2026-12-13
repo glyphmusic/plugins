@@ -29,3 +29,12 @@
   [data-block="spotlight"] [data-part="hero"]::before { opacity: .6; inset: 34% 4% 34% 72%; }
   [data-block="spotlight"] [data-part="hero-title"] { font-size: 26px; }
 }
+
+html:is([data-song-action="prev"], [data-song-action="next"]) [data-part="player-title"],
+html[data-song-action="seek"] [data-part="timeline"] [data-part="slider-fill"] {
+  animation: signal-flash .65s ease-out;
+}
+@keyframes signal-flash {
+  25% { color: #ffae79; filter: drop-shadow(0 0 6px #ff641c); }
+}
+[data-part="song-row"][data-current="true"] { box-shadow: inset 4px 0 #ff681f; }

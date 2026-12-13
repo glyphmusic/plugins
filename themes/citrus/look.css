@@ -1,0 +1,16 @@
+[data-part="timeline"] [data-part="slider-fill"] {
+  background: repeating-linear-gradient(90deg, #e7fa64 0 8px, #91ac31 8px 10px);
+}
+[data-part="song-row"][data-current="true"] { box-shadow: inset 3px 0 #d4f54a; }
+[data-part="song-row"]:is([data-selected="true"], [aria-selected="true"]) {
+  background: #d4f54a1c;
+  box-shadow: inset 3px 0 #ffda44;
+}
+[data-part="queue"] [data-part="panel-scroll"] { --glyph-scroll-motion: 1; }
+[data-part="queue-row"] [data-part="song-title"] {
+  translate: 0 clamp(-5px, var(--glyph-trail-y-40, 0px), 5px);
+}
+[data-part="queue-row"] [data-part="song-artist"] {
+  translate: 0 clamp(-7px, var(--glyph-trail-y-80, 0px), 7px);
+}
+[data-part="queue-current"] { background: linear-gradient(120deg, #d4f54a28, #ffd65a0a); }
