@@ -6,7 +6,7 @@
   "author": "glyphmusic",
   "description": "Cherry blossoms bloom when you like a track. Past lyrics drift behind the beat and inactive lines soften until hovered.",
   "license": "MIT",
-  "min_app": "0.18.3",
+  "min_app": "0.18.4",
   "changes": "Past lyrics drift behind the beat and inactive lines soften until hovered.",
   "kind": "theme",
   "theme": {

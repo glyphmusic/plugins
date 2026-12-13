@@ -6,7 +6,7 @@
   "author": "glyphmusic",
   "description": "Lime selection markers, a segmented lemon timeline and queue titles that glide into place as you scroll.",
   "license": "MIT",
-  "min_app": "0.18.3",
+  "min_app": "0.18.4",
   "changes": "Adds selection markers, a segmented progress bar and staggered queue scrolling.",
   "kind": "theme",
   "theme": {

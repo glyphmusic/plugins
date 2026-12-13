@@ -5,7 +5,7 @@
 [data-part="lyrics-line"] {
   transition: filter 240ms ease, color 240ms ease, transform 300ms ease;
 }
-[data-part="lyrics-scroll"]:is([data-has-active="true"], :not([data-has-active]):has([data-active="true"])) [data-part="lyrics-line"][data-active="false"]:not(:hover, :focus-visible) {
+[data-part="lyrics-line"][data-offset][data-active="false"]:not(:hover, :focus-visible) {
   filter: blur(1.6px);
 }
 

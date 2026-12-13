@@ -6,7 +6,7 @@
   "author": "glyphmusic",
   "description": "A wide library with pinned shortcuts, layered scrolling on Home and green markers for selected tracks.",
   "license": "MIT",
-  "min_app": "0.18.3",
+  "min_app": "0.18.4",
   "kind": "theme",
   "theme": {
     "accent": "#1ed760",

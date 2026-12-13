@@ -15,4 +15,4 @@
 - Signal 1.1.0 pulses when you seek or change tracks.
 - Afterglow 1.0.0 demonstrates three scroll delays and focus effects for synced lyrics.
 
-These versions support Glyph 0.18.3. Staggered scrolling and current track markers require a build with the new scroll and song row hooks.
+These versions require Glyph 0.18.4 or newer.

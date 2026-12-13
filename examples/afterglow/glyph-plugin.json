@@ -6,7 +6,7 @@
   "author": "glyphmusic",
   "description": "Past lyrics follow the beat with a short delay. Hover or focus a line to read it clearly.",
   "license": "MIT",
-  "min_app": "0.18.3",
+  "min_app": "0.18.4",
   "kind": "extension",
   "look": { "css": "look.css" }
 }

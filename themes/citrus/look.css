@@ -2,7 +2,7 @@
   background: repeating-linear-gradient(90deg, #e7fa64 0 8px, #91ac31 8px 10px);
 }
 [data-part="song-row"][data-current="true"] { box-shadow: inset 3px 0 #d4f54a; }
-[data-part="song-row"]:is([data-selected="true"], [aria-selected="true"]) {
+[data-part="song-row"][data-selected="true"] {
   background: #d4f54a1c;
   box-shadow: inset 3px 0 #ffda44;
 }

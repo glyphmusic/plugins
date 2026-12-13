@@ -12,6 +12,6 @@ html[data-playing="true"] [data-part="timeline"] [data-part="slider-fill"] {
   animation: aurora-wave 7s ease-in-out infinite alternate;
 }
 @keyframes aurora-wave { to { background-position: 100% 0; } }
-[data-part="lyrics-line"][data-active="true"] + [data-part="lyrics-line"] { color: #9c92e5; }
+[data-part="lyrics-line"][data-offset="1"] { color: #9c92e5; }
 [data-part="lyrics-line"][data-active="true"] { color: #b6fff1; text-shadow: 0 0 16px #36efc966; }
 [data-part="song-row"][data-current="true"] [data-part="song-title"] { color: #7cf5c8; }

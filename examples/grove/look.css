@@ -31,5 +31,5 @@
 [data-part="home"] [data-part="card-art"] {
   translate: 0 clamp(-6px, var(--glyph-trail-y-40, 0px), 6px);
 }
-[data-part="song-row"]:is([data-selected="true"], [aria-selected="true"]) { box-shadow: inset 3px 0 #1ed760; }
+[data-part="song-row"][data-selected="true"] { box-shadow: inset 3px 0 #1ed760; }
 [data-part="song-row"][data-current="true"] [data-part="song-title"] { color: #66ed97; }

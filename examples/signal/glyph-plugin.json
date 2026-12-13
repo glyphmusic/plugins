@@ -6,7 +6,7 @@
   "author": "glyphmusic",
   "description": "Top navigation, a full-width song feed and an orange signal that pulses on track changes and seeks.",
   "license": "MIT",
-  "min_app": "0.18.3",
+  "min_app": "0.18.4",
   "kind": "theme",
   "theme": {
     "accent": "#ff681f",

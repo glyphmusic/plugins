@@ -7,7 +7,7 @@
   "author": "glyphmusic",
   "description": "Festive winter crimson on pine night, with falling snow, frosted glass corners, snow-capped bars, animated Christmas icons, Santa hat, app icon and settings.",
   "license": "MIT",
-  "min_app": "0.18.3",
+  "min_app": "0.18.4",
   "changes": "New optional frosted lyrics. The current line thaws and earlier lines drift upwards like snow.",
   "kind": "plugin",
   "theme": {

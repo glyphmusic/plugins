@@ -6,7 +6,7 @@
   "author": "glyphmusic",
   "description": "Northern lights frame the playing cover, sweep across the timeline and light up the next lyric. Pause to dim the glow.",
   "license": "MIT",
-  "min_app": "0.18.3",
+  "min_app": "0.18.4",
   "changes": "Adds a playback glow, a moving progress gradient and a preview of the next lyric.",
   "kind": "theme",
   "theme": {
